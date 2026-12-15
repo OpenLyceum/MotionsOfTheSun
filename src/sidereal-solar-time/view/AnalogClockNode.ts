@@ -49,11 +49,13 @@ class AnalogClockHandNode extends Node {
     lineWidth: number,
     stroke: TPaint,
     onRotated: (deltaDegrees: number) => void,
+    accessibleName: TReadOnlyProperty<string>,
   ) {
     super({
       tagName: "div",
       focusable: true,
       cursor: "pointer",
+      accessibleName: accessibleName,
     });
     this.kind = kind;
 
@@ -126,6 +128,8 @@ export type AnalogClockNodeOptions = {
   showAmPmLabels: boolean;
   accessibleNameProperty: TReadOnlyProperty<string>;
   accessibleHelpTextProperty: TReadOnlyProperty<string>;
+  hourHandAccessibleNameProperty: TReadOnlyProperty<string>;
+  minuteHandAccessibleNameProperty: TReadOnlyProperty<string>;
   amStringProperty?: TReadOnlyProperty<string>;
   pmStringProperty?: TReadOnlyProperty<string>;
   labelProperty?: TReadOnlyProperty<string>;
@@ -167,9 +171,16 @@ export class AnalogClockNode extends ClockNode {
       accessibleHelpText: options.accessibleHelpTextProperty,
     });
 
-    const hourHand = new AnalogClockHandNode("hour", r * 0.5, 3, ink, (deltaDeg) => {
-      options.onHandsDragged(deltaDeg / 360);
-    });
+    const hourHand = new AnalogClockHandNode(
+      "hour",
+      r * 0.5,
+      3,
+      ink,
+      (deltaDeg) => {
+        options.onHandsDragged(deltaDeg / 360);
+      },
+      options.hourHandAccessibleNameProperty,
+    );
     const minuteHand = new AnalogClockHandNode(
       "minute",
       r * 0.68,
@@ -178,6 +189,7 @@ export class AnalogClockNode extends ClockNode {
       (deltaDeg) => {
         options.onHandsDragged(deltaDeg / (360 * 24));
       },
+      options.minuteHandAccessibleNameProperty,
     );
     const hub = this.createHub();
 

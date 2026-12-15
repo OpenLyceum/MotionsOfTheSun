@@ -203,6 +203,8 @@
         "worldMapHelp": "Faites glisser vers le haut ou le bas sur la carte pour fixer la latitude de l'observateur. Les flèches changent la latitude d'un degré.",
         "clock": "Horloge de l'heure du jour",
         "clockHelp": "Une horloge de 24 heures avec aiguilles des heures et des minutes. Faites glisser une aiguille pour fixer l'heure. Les flèches changent l'heure de cinq minutes.",
+        "hourHand": "Aiguille des heures",
+        "minuteHand": "Aiguille des minutes",
         "animationMode": "Boutons radio du mode d'animation",
         "timeControl": "Contrôles de lecture et de pause",
         "sunDiscDayOfYearHelp": "Les flèches changent le jour de l'année le long de l'analème, en maintenant l'heure du jour fixe.",
@@ -227,7 +229,11 @@
         "solarAnalogClock": "Horloge analogique solaire",
         "solarAnalogClockHelp": "Faites glisser une aiguille pour changer le temps solaire. Les flèches déplacent l'aiguille focalisée de cinq minutes.",
         "siderealAnalogClock": "Horloge analogique sidérale",
-        "siderealAnalogClockHelp": "Faites glisser une aiguille pour changer le temps sidéral. Les flèches déplacent l'aiguille focalisée de cinq minutes."
+        "siderealAnalogClockHelp": "Faites glisser une aiguille pour changer le temps sidéral. Les flèches déplacent l'aiguille focalisée de cinq minutes.",
+        "solarHourHand": "Aiguille des heures solaire",
+        "solarMinuteHand": "Aiguille des minutes solaire",
+        "siderealHourHand": "Aiguille des heures sidérale",
+        "siderealMinuteHand": "Aiguille des minutes sidérale"
       }
     },
     "zodiac": {

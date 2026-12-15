@@ -204,6 +204,8 @@
         "worldMapHelp": "Drag up or down on the map to set the observer latitude. Arrow keys change latitude by one degree.",
         "clock": "Time of day clock",
         "clockHelp": "A 24-hour clock with hour and minute hands. Drag a hand to set the time of day. Arrow keys change the time by five minutes. Crossing midnight advances or rewinds the date.",
+        "hourHand": "Hour hand",
+        "minuteHand": "Minute hand",
         "animationMode": "Animation mode radio buttons",
         "sunDragMode": "Sun drag mode radio buttons",
         "timeControl": "Play and pause controls"
@@ -227,7 +229,11 @@
         "solarAnalogClock": "Solar analog clock",
         "solarAnalogClockHelp": "Drag a hand to change solar time. Arrow keys nudge the focused hand by five minutes.",
         "siderealAnalogClock": "Sidereal analog clock",
-        "siderealAnalogClockHelp": "Drag a hand to change sidereal time. Arrow keys nudge the focused hand by five minutes."
+        "siderealAnalogClockHelp": "Drag a hand to change sidereal time. Arrow keys nudge the focused hand by five minutes.",
+        "solarHourHand": "Solar hour hand",
+        "solarMinuteHand": "Solar minute hand",
+        "siderealHourHand": "Sidereal hour hand",
+        "siderealMinuteHand": "Sidereal minute hand"
       }
     },
     "zodiac": {

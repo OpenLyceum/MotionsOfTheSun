@@ -203,6 +203,8 @@
         "worldMapHelp": "Arrastra hacia arriba o abajo en el mapa para fijar la latitud del observador. Las flechas cambian la latitud en un grado.",
         "clock": "Reloj de la hora del día",
         "clockHelp": "Un reloj de 24 horas con manecillas de hora y minutos. Arrastre una manecilla para fijar la hora. Las flechas cambian la hora cinco minutos.",
+        "hourHand": "Manecilla de las horas",
+        "minuteHand": "Minutero",
         "animationMode": "Botones de opción del modo de animación",
         "timeControl": "Controles de reproducción y pausa",
         "sunDiscDayOfYearHelp": "Las flechas cambian el día del año a lo largo del analema, manteniendo fija la hora del día.",
@@ -227,7 +229,11 @@
         "solarAnalogClock": "Reloj analógico solar",
         "solarAnalogClockHelp": "Arrastra una manecilla para cambiar el tiempo solar. Las flechas ajustan la manecilla enfocada en cinco minutos.",
         "siderealAnalogClock": "Reloj analógico sideral",
-        "siderealAnalogClockHelp": "Arrastra una manecilla para cambiar el tiempo sideral. Las flechas ajustan la manecilla enfocada en cinco minutos."
+        "siderealAnalogClockHelp": "Arrastra una manecilla para cambiar el tiempo sideral. Las flechas ajustan la manecilla enfocada en cinco minutos.",
+        "solarHourHand": "Manecilla de las horas solar",
+        "solarMinuteHand": "Minutero solar",
+        "siderealHourHand": "Manecilla de las horas sideral",
+        "siderealMinuteHand": "Minutero sideral"
       }
     },
     "zodiac": {

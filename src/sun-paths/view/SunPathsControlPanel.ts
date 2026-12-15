@@ -189,6 +189,8 @@ export class SunPathsControlPanel {
       dayOfYearProperty: model.dayOfYearProperty,
       accessibleNameProperty: a11y.controls.clockStringProperty,
       accessibleHelpTextProperty: a11y.controls.clockHelpStringProperty,
+      hourHandAccessibleNameProperty: a11y.controls.hourHandStringProperty,
+      minuteHandAccessibleNameProperty: a11y.controls.minuteHandStringProperty,
       amStringProperty: strings.clockAmStringProperty,
       pmStringProperty: strings.clockPmStringProperty,
     });

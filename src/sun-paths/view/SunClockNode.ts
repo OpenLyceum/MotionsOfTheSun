@@ -50,11 +50,13 @@ class SunClockHandNode extends Node {
     lineWidth: number,
     stroke: TPaint,
     onRotated: (deltaDegrees: number) => void,
+    accessibleName: TReadOnlyProperty<string>,
   ) {
     super({
       tagName: "div",
       focusable: true,
       cursor: "pointer",
+      accessibleName: accessibleName,
     });
     this.kind = kind;
 
@@ -117,6 +119,8 @@ export type SunClockNodeOptions = {
   dayOfYearProperty: NumberProperty;
   accessibleNameProperty: TReadOnlyProperty<string>;
   accessibleHelpTextProperty: TReadOnlyProperty<string>;
+  hourHandAccessibleNameProperty: TReadOnlyProperty<string>;
+  minuteHandAccessibleNameProperty: TReadOnlyProperty<string>;
   amStringProperty: TReadOnlyProperty<string>;
   pmStringProperty: TReadOnlyProperty<string>;
 };
@@ -197,11 +201,19 @@ export class SunClockNode extends ClockNode {
       (deltaDeg) => {
         applyDayDelta(deltaDeg / 360);
       },
+      options.hourHandAccessibleNameProperty,
     );
     // Minute hand: one revolution per hour.
-    const minuteHand = new SunClockHandNode("minute", r * 0.72, 1.75, ink, (deltaDeg) => {
-      applyDayDelta(deltaDeg / (360 * 24));
-    });
+    const minuteHand = new SunClockHandNode(
+      "minute",
+      r * 0.72,
+      1.75,
+      ink,
+      (deltaDeg) => {
+        applyDayDelta(deltaDeg / (360 * 24));
+      },
+      options.minuteHandAccessibleNameProperty,
+    );
     const hub = this.createHub();
 
     this.addChild(helperLabels);

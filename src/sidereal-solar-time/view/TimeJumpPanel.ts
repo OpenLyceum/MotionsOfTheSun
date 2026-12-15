@@ -147,6 +147,8 @@ export class TimeJumpPanel {
       showAmPmLabels: true,
       accessibleNameProperty: a11y.controls.solarAnalogClockStringProperty,
       accessibleHelpTextProperty: a11y.controls.solarAnalogClockHelpStringProperty,
+      hourHandAccessibleNameProperty: a11y.controls.solarHourHandStringProperty,
+      minuteHandAccessibleNameProperty: a11y.controls.solarMinuteHandStringProperty,
       amStringProperty: strings.amStringProperty,
       pmStringProperty: strings.pmStringProperty,
     });
@@ -156,6 +158,8 @@ export class TimeJumpPanel {
       showAmPmLabels: false,
       accessibleNameProperty: a11y.controls.siderealAnalogClockStringProperty,
       accessibleHelpTextProperty: a11y.controls.siderealAnalogClockHelpStringProperty,
+      hourHandAccessibleNameProperty: a11y.controls.siderealHourHandStringProperty,
+      minuteHandAccessibleNameProperty: a11y.controls.siderealMinuteHandStringProperty,
     });
 
     // ── Solar-day increment buttons ──────────────────────────────────────────
