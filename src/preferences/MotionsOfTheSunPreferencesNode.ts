@@ -46,6 +46,7 @@ export class MotionsOfTheSunPreferencesNode extends VBox {
         },
         arrowButtonOptions: { ...FLAT_RECTANGULAR_BUTTON_OPTIONS, scale: 0.75 },
         layoutFunction: NumberControl.createLayoutFunction4({ sliderPadding: 5 }),
+        accessibleHelpText: prefStrings.defaultLatitudeDescriptionStringProperty,
         ...(tandem && { tandem: tandem.createTandem("defaultLatitudeControl") }),
       },
     );

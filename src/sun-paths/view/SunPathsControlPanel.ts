@@ -123,7 +123,7 @@ export class SunPathsControlPanel {
         fill: MotionsOfTheSunColors.textColorProperty,
         maxWidth: 160,
       },
-      accessibleName: controls.latitudeStringProperty,
+      accessibleName: a11y.controls.latitudeControlStringProperty,
     });
 
     // ── Day-of-year control (Flash 0-based integer DOY) ─────────────────────
@@ -149,7 +149,7 @@ export class SunPathsControlPanel {
         fill: MotionsOfTheSunColors.textColorProperty,
         maxWidth: 160,
       },
-      accessibleName: controls.dayOfYearStringProperty,
+      accessibleName: a11y.controls.dayOfYearControlStringProperty,
     });
 
     const monthDayText = new Text(monthDayProperty, {
@@ -174,7 +174,7 @@ export class SunPathsControlPanel {
         fill: MotionsOfTheSunColors.textColorProperty,
         maxWidth: 160,
       },
-      accessibleName: controls.timeOfDayStringProperty,
+      accessibleName: a11y.controls.timeOfDayControlStringProperty,
     });
 
     // ── World map latitude picker (Phase 7.3) ────────────────────────────────
