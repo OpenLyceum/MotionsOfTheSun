@@ -20,10 +20,12 @@ import type { TReadOnlyProperty } from "scenerystack/axon";
 import { DerivedProperty, Property } from "scenerystack/axon";
 import { Range, roundSymmetric } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, type Node, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Checkbox, HSlider, RectangularPushButton, RectangularRadioButtonGroup } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
@@ -346,6 +348,25 @@ export class ZodiacScreenView extends ScreenView {
       latitudeNoteText.visible = isSky;
       eclipticCheckbox.visible = isSky;
       // Equator toggle still useful on the geocentric sphere.
+    });
+
+    const viewModeUtterance = new Utterance();
+    model.viewModeProperty.lazyLink((mode) => {
+      viewModeUtterance.alert =
+        mode === "earthCentered" ? a11y.responses.geocentricViewStringProperty : a11y.responses.skyViewStringProperty;
+      this.addAccessibleContextResponse(viewModeUtterance);
+    });
+
+    const sunSignUtterance = new Utterance();
+    model.sunSignIndexProperty.lazyLink((signIndex) => {
+      const signKey = SIGN_KEYS[signIndex];
+      const signName = (signKey ? signLabelMap.get(signKey)?.value : undefined) ?? "";
+      if (signName) {
+        sunSignUtterance.alert = StringUtils.fillIn(a11y.responses.sunInSignPatternStringProperty.value, {
+          sign: signName,
+        });
+        this.addAccessibleContextResponse(sunSignUtterance);
+      }
     });
 
     const timeControl = new TimeControlNode(model.timer.isPlayingProperty, {

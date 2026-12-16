@@ -203,6 +203,12 @@
         "timeControl": "Contrôles de lecture et de pause",
         "sunDiscDayOfYearHelp": "Les flèches changent le jour de l'année le long de l'analème, en maintenant l'heure du jour fixe.",
         "sunDragMode": "Boutons radio du mode de glissement du Soleil"
+      },
+      "responses": {
+        "sunDragTimeOfDay": "Faire glisser le Soleil modifie l'heure du jour.",
+        "sunDragDayOfYear": "Faire glisser le Soleil modifie le jour de l'année.",
+        "animationContinuous": "Animation réglée en mode continu.",
+        "animationStepByDay": "Animation réglée jour par jour."
       }
     },
     "siderealSolarTime": {
@@ -226,6 +232,10 @@
         "solarMinuteHand": "Aiguille des minutes solaire",
         "siderealHourHand": "Aiguille des heures sidérale",
         "siderealMinuteHand": "Aiguille des minutes sidérale"
+      },
+      "responses": {
+        "simpleYear": "Mode année simple actif : 365 jours par an.",
+        "julianYear": "Mode année julienne actif : 365,25 jours par an."
       }
     },
     "zodiac": {
@@ -239,6 +249,11 @@
         "dayOfYearSlider": "Curseur du jour de l'année",
         "viewMode": "Mode d'affichage",
         "timeControl": "Contrôles de lecture et de pause"
+      },
+      "responses": {
+        "geocentricView": "Affichage passé à la sphère céleste géocentrique.",
+        "skyView": "Affichage passé à la vue du ciel de l'observateur.",
+        "sunInSignPattern": "Le Soleil est maintenant dans {{sign}}."
       }
     }
   },

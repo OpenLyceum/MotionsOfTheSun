@@ -32,6 +32,7 @@ import { HBox, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { HSlider, RectangularRadioButtonGroup } from "scenerystack/sun";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RECTANGULAR_RADIO_BUTTON_OPTIONS,
@@ -233,6 +234,13 @@ export class SiderealSolarTimeScreenView extends ScreenView {
     // Hide the day-of-year slider in JULIAN mode (its integer day is meaningless).
     model.timeMaster.modeProperty.link((mode) => {
       dayOfYearSlider.visible = mode === "simple";
+    });
+
+    const yearModeUtterance = new Utterance();
+    model.timeMaster.modeProperty.lazyLink((mode) => {
+      yearModeUtterance.alert =
+        mode === "simple" ? a11y.responses.simpleYearStringProperty : a11y.responses.julianYearStringProperty;
+      this.addAccessibleContextResponse(yearModeUtterance);
     });
 
     // ── Orbit view (play area, right) ───────────────────────────────────────

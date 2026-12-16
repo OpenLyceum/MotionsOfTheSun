@@ -203,6 +203,12 @@
         "animationMode": "Animation mode radio buttons",
         "sunDragMode": "Sun drag mode radio buttons",
         "timeControl": "Play and pause controls"
+      },
+      "responses": {
+        "sunDragTimeOfDay": "Dragging the Sun changes the time of day.",
+        "sunDragDayOfYear": "Dragging the Sun changes the day of year.",
+        "animationContinuous": "Animation set to continuous.",
+        "animationStepByDay": "Animation set to step by day."
       }
     },
     "siderealSolarTime": {
@@ -226,6 +232,10 @@
         "solarMinuteHand": "Solar minute hand",
         "siderealHourHand": "Sidereal hour hand",
         "siderealMinuteHand": "Sidereal minute hand"
+      },
+      "responses": {
+        "simpleYear": "Simple year mode active: 365 days per year.",
+        "julianYear": "Julian year mode active: 365.25 days per year."
       }
     },
     "zodiac": {
@@ -239,6 +249,11 @@
         "dayOfYearSlider": "Day of year slider",
         "viewMode": "View mode",
         "timeControl": "Play and pause controls"
+      },
+      "responses": {
+        "geocentricView": "Switched to geocentric celestial sphere view.",
+        "skyView": "Switched to observer sky view.",
+        "sunInSignPattern": "The Sun is now in {{sign}}."
       }
     }
   },

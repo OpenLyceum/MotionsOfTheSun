@@ -17,6 +17,7 @@ import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { Rectangle, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import {
   FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
@@ -136,6 +137,25 @@ export class SunPathsScreenView extends ScreenView {
       bottom: this.layoutBounds.maxY - RESET_ALL_BUTTON_BOTTOM_MARGIN,
     });
     this.addChild(resetAllButton);
+
+    // ── Accessible context responses ──────────────────────────────────────────
+    const sunDragModeUtterance = new Utterance();
+    model.sunDragModeProperty.lazyLink((mode) => {
+      sunDragModeUtterance.alert =
+        mode === "timeOfDay"
+          ? a11y.responses.sunDragTimeOfDayStringProperty
+          : a11y.responses.sunDragDayOfYearStringProperty;
+      this.addAccessibleContextResponse(sunDragModeUtterance);
+    });
+
+    const animationModeUtterance = new Utterance();
+    model.animationModeProperty.lazyLink((mode) => {
+      animationModeUtterance.alert =
+        mode === "continuous"
+          ? a11y.responses.animationContinuousStringProperty
+          : a11y.responses.animationStepByDayStringProperty;
+      this.addAccessibleContextResponse(animationModeUtterance);
+    });
 
     // ── PDOM order ────────────────────────────────────────────────────────────
     this.pdomPlayAreaNode.pdomOrder = [this.skyNode.hitRect, this.skyNode.sunNode];
