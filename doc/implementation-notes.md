@@ -39,46 +39,43 @@ All files were copied with global renames:
 |---|---|---|
 | `common/SkyCoordinates.ts` | `common/SkyCoordinates.ts` | verbatim copy |
 | `common/SkyProjection.ts` | `common/SkyProjection.ts` | rename only |
-| `common/skyMorph.ts` | `common/skyMorph.ts` | rename only |
-| `common/model/ViewDirection.ts` | `common/model/ViewDirection.ts` | rename only |
 | `common/view/skyGraphics.ts` | `common/view/skyGraphics.ts` | rename only |
-| `common/view/starGraphics.ts` | `common/view/starGraphics.ts` | rename only |
-| `common/view/skyViewLayout.ts` | `common/view/skyViewLayout.ts` | rename only |
 | `common/view/HorizonDomeNode.ts` | `common/view/HorizonDomeNode.ts` | rename only |
 | `common/view/HorizonGroundNode.ts` | `common/view/HorizonGroundNode.ts` | rename only |
 | `common/view/CelestialPoleAxisNode.ts` | `common/view/CelestialPoleAxisNode.ts` | rename; colors → MotionsOfTheSun; AXIS_EXTENSION 0.2 (Flash 1.2×) |
 | `common/view/CelestialEquatorOnHorizonNode.ts` | `common/view/CelestialEquatorOnHorizonNode.ts` | rename only |
 | `common/view/HourCircleOnHorizonNode.ts` | `common/view/HourCircleOnHorizonNode.ts` | rename only |
-| `common/view/attachSkyCameraInteraction.ts` | `common/view/attachSkyCameraInteraction.ts` | D9: `sky: SkyModel` narrowed to `{ advanceSiderealTime(hours): void }` (drops `onAddStarAt`/Shift-click) |
+| `common/view/attachSkyCameraInteraction.ts` | `common/view/attachSkyCameraInteraction.ts` | D9: `sky` param narrowed to `{ advanceSiderealTime(hours): void }` (drops `onAddStarAt`/Shift-click) |
 | `common/MotionsOfTheSunControlOptions.ts` | `common/RotatingSkyControlOptions.ts` | rename; exports renamed `MOTIONS_OF_THE_SUN_*` |
 | `common/MotionsOfTheSunHotkeyData.ts` | `common/RotatingSkyHotkeyData.ts` | rename; removed star-specific keys (`ADD_STAR_AT_CENTER_KEYS`, `MOVE_STAR_KEYS`, `MOVE_GUIDE_STAR`) |
 
-**Not copied (D5/D6):** `Star.ts`, `SkyModel.ts`, `StarPatterns.ts`, `EarthGlobeNode`, `FlatEarthMapNode`.
+**Not copied from `RotatingSky` (D5/D6):** upstream `RotatingSky` modules (`Star`, `SkyModel`, `StarPatterns`, `EarthGlobeNode`, `FlatEarthMapNode`). Previously copied `RotatingSky` helpers (`skyMorph`, `ViewDirection`, `starGraphics`, `skyViewLayout`) were later removed during unused-code cleanup.
 
-**Ported separately:** `common/EarthShoreData.ts` — Flash `Globe.as` `_shoreData` coastline polygons; used by `WorldMapNode`, `GeocentricZodiacNode`, `OrbitViewNode`.
+**Ported separately:** `common/EarthShoreData.ts` — upstream Flash `Globe.as` `_shoreData` coastline polygons; used by `WorldMapNode`, `GeocentricZodiacNode`, `OrbitViewNode`.
 
 ### From SolarSystemModels
 
 | This repo (`src/`) | Donor file (SSM `src/`) | Adaptations |
 |---|---|---|
 | `common/ZodiacConstellationsData.ts` | `common/ZodiacConstellationsData.ts` | verbatim; namespace rename |
-| `common/ZodiacStripBackground.ts` | `common/ZodiacStripBackground.ts` | colours rename |
 
-**Cherry-picked (not copied):** `lonToX` formula and sign order from `ptolemaic/view/PtolemaicZodiacStrip.ts` lines 1–90. The class itself was not copied because it couples to `PtolemaicModel`.
+**Cherry-picked (not copied):** `lonToX` formula and sign order from upstream `SolarSystemModels` (`ptolemaic/view/PtolemaicZodiacStrip.ts` lines 1–90). The class itself was not copied because it couples to `PtolemaicModel`. (`ZodiacStripBackground`, originally copied from `SolarSystemModels`, was later removed during unused-code cleanup.)
 
-**Strip constellation art:** `ZodiacSunStrip` projects `ECLIPTIC_CONSTELLATIONS` with the Flash configurations strip mapping (`Zodiac Strip.as`: `x = −λ·W/2π`, `y = −β·W/2π` about the midline) — same NAAP data as the configs simulator starfield, without vendoring the bitmap or `ConfigurationsZodiacStrip`.
+**Strip constellation art:** `ZodiacSunStrip` projects `ECLIPTIC_CONSTELLATIONS` with the Flash configurations strip mapping (upstream `Zodiac Strip.as`: `x = −λ·W/2π`, `y = −β·W/2π` about the midline) — same NAAP data as the configs simulator starfield, without vendoring the bitmap or upstream `ConfigurationsZodiacStrip`.
 
-**Not used:** `ConfigurationsZodiacStrip`, `ZodiacConstellationNode`. These hardcode `STAR_RADIUS = 235` and `LAT_SCALE = 120` magic radii designed for a Ptolemaic orbital layout. The optional Lambert sky mode uses the **Lambert azimuthal equal-area projection** from `zodiacSimulator/ZodiacSkyView.as` (see `doc/model.md`). The default geocentric view uses Flash stick figures (`ZodiacFlashConstellationsData`) on `SkyProjection`.
+**Not used (upstream `SolarSystemModels`):** `ConfigurationsZodiacStrip`, `ZodiacConstellationNode`. These hardcode `STAR_RADIUS = 235` and `LAT_SCALE = 120` magic radii designed for a Ptolemaic orbital layout. The optional Lambert sky mode uses the **Lambert azimuthal equal-area projection** from upstream `zodiacSimulator/ZodiacSkyView.as` (see `doc/model.md`). The default geocentric view uses Flash stick figures (`zodiac/model/ZodiacFlashConstellationsData.ts`) on `SkyProjection`.
 
 ### New files (no donor)
 
 | File | Purpose |
 |---|---|
-| `common/SunEphemeris.ts` | Closed-form solar RA/dec/EoT/GMST from CCNMTL `utils.js` (D1) |
-| `common/model/TimeMaster.ts` | Port of NAAP `siderealSolarTime/TimeMaster.as` |
+| `common/SunEphemeris.ts` | Closed-form solar RA/dec/EoT/GMST from upstream CCNMTL `sun-motion-simulator/src/utils.js` (D1) |
+| `common/model/TimeMaster.ts` | Port of upstream NAAP `siderealSolarTime/TimeMaster.as` |
+| `common/TimeModel.ts` | Template-owned play/pause + speed timer (`timer` owns `timeSpeedProperty`; configured via `TIME_SPEED_MULTIPLIERS` in `MotionsOfTheSunConstants.ts`) |
 | `common/MotionsOfTheSunScreenIcons.ts` | Canvas-drawn home-screen / nav-bar icons for all three screens |
-| `sun-paths/view/SunNode.ts` | Draggable Sun disc (D6 pattern from `SkyStarsNode`) |
-| `sun-paths/view/AnalemmaNode.ts` | Figure-eight analemma overlay |
+| `sun-paths/view/SunNode.ts` | Draggable Sun disc (D6 pattern inspired by upstream `RotatingSky` `SkyStarsNode`) |
+| `sun-paths/view/AnalemmaNode.ts` | Figure-eight analemma overlay (with nearest-day lookup in `sun-paths/view/analemmaClosestDay.ts`) |
+| `sun-paths/view/attachDayTimeMirrors.ts` | Synchronizes calendar-day and time-of-day mirror Properties for Sun Paths controls |
 | `sun-paths/view/ObserverFigureNode.ts` | Stick figure + shadow |
 | `sun-paths/view/EclipticOnHorizonNode.ts` | Ecliptic + optional month labels |
 | `sun-paths/view/SunDeclinationCircleNode.ts` | Sun's daily path small circle |
@@ -220,6 +217,25 @@ These are fixed and must not be re-derived:
 | D9 | `attachSkyCameraInteraction`'s `sky` param narrowed to `{ advanceSiderealTime(hours): void }` |
 
 **Zodiac screen provenance (supersedes early plan D1 for Zodiac):** the lab embed is the **geocentric** ZodiacViewer (`zodiac.swf` ≈ `zodiac016`; decompile default `zodiac017` is the same family without the rotational axis). Default `viewModeProperty = "earthCentered"` → `GeocentricZodiacNode`. Optional `"sky"` → Lambert `zodiacSimulator` view.
+
+---
+
+## Timing, localization, and accessibility
+
+- **Template-owned `TimeModel`:** `src/common/TimeModel.ts` matches `SceneryStackTemplate` and is configured through constructor options rather than forked. `TIME_SPEED_MULTIPLIERS` (`NORMAL` = 1×, `SLOW` = 0.25×, `FAST` = 4×) lives in `src/MotionsOfTheSunConstants.ts`. `SunPathsModel` and `SiderealSolarTimeModel` pass `timeSpeedMultipliers`, alias `timeSpeedProperty` to `timer.timeSpeedProperty`, and read `timer.speedMultiplier` during `step(dt)`; `ZodiacModel` uses `TimeModel` for play/pause.
+- **Typed zodiac keys:** `ZodiacModel` exports `SIGN_KEYS` in ecliptic-longitude order, and `ZodiacScreenView` / `ZodiacScreenSummaryContent` resolve localized zodiac names via typed zodiac keys rather than untyped string indexing.
+- **Clock and time-control accessibility:** Each screen registers a `*ScreenSummaryContent` (live over model state) and `*KeyboardHelpContent` with explicit `pdomPlayAreaNode` / `pdomControlAreaNode` ordering. `SunClockNode` and `AnalogClockNode` give both the clock face and its focusable hour and minute hands localized `accessibleName`s wired from `SunPathsControlPanel` and `TimeJumpPanel`.
+
+---
+
+## Testing
+
+Requires **Node ≥ 26**.
+
+- `npm test` (Vitest, `--expose-gc`): unit suites covering `SunEphemeris`, `SunPathsModel`, `SiderealSolarTimeModel`, `TimeMaster`, `ZodiacModel`, `TimeModel`, `SkyCoordinates`, `skyGraphics`, `HorizonHandedness`, `analemmaClosestDay`, `attachDayTimeMirrors`, `geocentricZodiacMath`, `zodiacBandGraphics`, `lambertProjection`, and WeakRef/GC disposal (`tests/memory-leak.test.ts`).
+- `npm run test:soak`: headless (`tests/soak/headless.soak.ts`) and browser (`tests/soak/browser.spec.ts`) memory soak suites.
+- `npm run test:fuzz` / `npm run test:fuzz:quick`: Playwright fuzz smoke (`tests/fuzz/fuzz.spec.ts`).
+- `npm run lint && npm run check && npm run check:architecture && npm run check:unused && npm run test:architecture && npm run build`: Biome lint, TypeScript checks, dependency-cruiser, Knip, architecture/plugin tests (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`), and production build.
 
 ---
 

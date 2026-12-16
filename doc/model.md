@@ -24,7 +24,7 @@ Throughout **Sun Paths**, **day-of-year** (DOY) follows Flash `sunMotions068` /
 - Year wrap = `% 365` (same as Flash `Simulation Master.setDay`), not 365.25.
 - `DEFAULT_DAY_OF_YEAR = 146.5` → May 27, solar noon (Flash `Simulation Master` default).
 
-The Fourier coefficients match CCNMTL `utils.js` / the Siedell gist, but those JS
+The Fourier coefficients match upstream CCNMTL `sun-motion-simulator/src/utils.js` / the Siedell gist, but those JS
 helpers were fed **1-based** DOY from `Date` (`getDayOfYear`). Feeding 147.5 for
 May 27 noon shifts RA/dec by ~0.07 h / ~0.16° versus Flash. This port feeds the
 **0-based** argument the coefficients were written for.
@@ -109,7 +109,7 @@ where φ = latitude, δ = solar declination, h = altitude, A = azimuth.
 
 ## Screen 2 — Sidereal & Solar Time: TimeMaster
 
-`TimeMaster` (`src/common/model/TimeMaster.ts`) is a direct port of `siderealSolarTime/TimeMaster.as`.
+`TimeMaster` (`src/common/model/TimeMaster.ts`) is a direct port of upstream NAAP `siderealSolarTime/TimeMaster.as`.
 
 ### Time variables
 
