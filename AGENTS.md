@@ -51,9 +51,7 @@ Each screen registers `*ScreenSummaryContent` and `*KeyboardHelpContent`, with e
 
 ## Compliance carve-outs
 
-- **Hardcoded colours (interpolated profiles):** `ZodiacSkyNode.ts` builds `new Color(...)` by
-  interpolating existing `ProfileColorProperty` RGB channels for sky gradients. Not a separate
-  theme colour — base colours live in `MotionsOfTheSunColors.ts`.
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
 
 ## Testing
 
