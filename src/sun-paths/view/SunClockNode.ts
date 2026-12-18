@@ -55,6 +55,7 @@ class SunClockHandNode extends Node {
     super({
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.roundRectangle(-8, -length - 8, 16, length + 16, 8, 8),
       cursor: "pointer",
       accessibleName: accessibleName,
     });
@@ -156,6 +157,7 @@ export class SunClockNode extends ClockNode {
       },
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, r + 4),
       cursor: "pointer",
       accessibleName: options.accessibleNameProperty,
       accessibleHelpText: options.accessibleHelpTextProperty,

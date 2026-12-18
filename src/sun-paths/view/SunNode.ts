@@ -25,6 +25,7 @@
 
 import { Multilink } from "scenerystack/axon";
 import { clamp } from "scenerystack/dot";
+import { Shape } from "scenerystack/kite";
 import { Circle, DragListener, KeyboardListener, Node } from "scenerystack/scenery";
 import { equatorialToHorizonVector, hourAngle, normalizeHours, radToDeg } from "../../common/SkyCoordinates.js";
 import type { SkyProjection } from "../../common/SkyProjection.js";
@@ -47,6 +48,7 @@ export class SunNode extends Node {
     super({
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.circle(0, 0, GLOW_RADIUS + 3),
       cursor: "pointer",
     });
 

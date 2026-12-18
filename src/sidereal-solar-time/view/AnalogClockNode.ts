@@ -24,6 +24,7 @@
  */
 
 import { PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { Shape } from "scenerystack/kite";
 import { DragListener, KeyboardDragListener, Line, Node, Text, type TPaint } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { ClockNode } from "../../common/view/ClockNode.js";
@@ -54,6 +55,7 @@ class AnalogClockHandNode extends Node {
     super({
       tagName: "div",
       focusable: true,
+      focusHighlight: Shape.roundRectangle(-8, -length - 8, 16, length + 16, 8, 8),
       cursor: "pointer",
       accessibleName: accessibleName,
     });
