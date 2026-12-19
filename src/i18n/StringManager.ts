@@ -130,7 +130,7 @@ export class StringManager {
    * Shared control label StringProperties: latitude, dayOfYear, timeOfDay,
    * and the 12 localized month names.
    */
-  public getControls() {
+  public getControlStrings() {
     return stringProperties.controls;
   }
 
@@ -159,6 +159,11 @@ export class StringManager {
    */
   public getZodiacScreenStrings() {
     return stringProperties.zodiacScreen;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**

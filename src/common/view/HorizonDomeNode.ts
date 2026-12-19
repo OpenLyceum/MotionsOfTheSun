@@ -102,7 +102,7 @@ export class HorizonDomeNode extends Node {
       new Circle(POLE_DOT_RADIUS, { fill: MotionsOfTheSunColors.cardinalLabelColorProperty });
     const ncpDot = poleDot();
     const scpDot = poleDot();
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const poleLabel = (label: TReadOnlyProperty<string>): Text =>
       new Text(label, {
         font: new PhetFont({ size: 12 }),

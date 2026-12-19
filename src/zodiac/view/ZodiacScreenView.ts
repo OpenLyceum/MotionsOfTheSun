@@ -81,7 +81,7 @@ export class ZodiacScreenView extends ScreenView {
     const strings = StringManager.getInstance().getZodiacScreenStrings();
     const a11y = StringManager.getInstance().getZodiacA11yStrings();
     const zodiacStrings = StringManager.getInstance().getZodiacStrings();
-    const controlStrings = StringManager.getInstance().getControls();
+    const controlStrings = StringManager.getInstance().getControlStrings();
 
     const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
       fill: MotionsOfTheSunColors.backgroundColorProperty,

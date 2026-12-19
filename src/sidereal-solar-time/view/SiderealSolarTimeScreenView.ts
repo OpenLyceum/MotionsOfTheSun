@@ -72,7 +72,7 @@ export class SiderealSolarTimeScreenView extends ScreenView {
 
     const strings = StringManager.getInstance().getSiderealSolarTimeStrings();
     const a11y = StringManager.getInstance().getSiderealSolarTimeA11yStrings();
-    const monthsShort = StringManager.getInstance().getControls().monthsShort;
+    const monthsShort = StringManager.getInstance().getControlStrings().monthsShort;
 
     // ── Background ─────────────────────────────────────────────────────────
     const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {

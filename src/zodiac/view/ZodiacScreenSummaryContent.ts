@@ -22,7 +22,7 @@ export class ZodiacScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: ZodiacModel) {
     const a11y = StringManager.getInstance().getZodiacA11yStrings();
     const zodiacStrings = StringManager.getInstance().getZodiacStrings();
-    const controlStrings = StringManager.getInstance().getControls();
+    const controlStrings = StringManager.getInstance().getControlStrings();
 
     // ── Live sign string ──────────────────────────────────────────────────
     const signValueProperties = SIGN_KEYS.map((key) => zodiacStrings[`${key}StringProperty`]);
