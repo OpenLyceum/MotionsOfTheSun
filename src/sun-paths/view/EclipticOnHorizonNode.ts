@@ -75,7 +75,7 @@ export class EclipticOnHorizonNode extends Node {
     });
 
     // Month labels
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const monthSPs = [
       controls.months.januaryStringProperty,
       controls.months.februaryStringProperty,

@@ -43,7 +43,7 @@ export class HorizonGroundNode extends Node {
       lineWidth: 1,
     });
 
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const cardinal = (label: TReadOnlyProperty<string>): Text =>
       new Text(label, {
         font: new PhetFont({ size: 16, weight: "bold" }),

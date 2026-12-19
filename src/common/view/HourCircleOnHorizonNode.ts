@@ -48,7 +48,7 @@ export class HourCircleOnHorizonNode extends Node {
     });
     const front = new Path(null, { stroke: MotionsOfTheSunColors.accentColorProperty, lineWidth: 1.5 });
     this.hoverTarget = front;
-    const label = new Text(StringManager.getInstance().getControls().hourCircleZeroStringProperty, {
+    const label = new Text(StringManager.getInstance().getControlStrings().hourCircleZeroStringProperty, {
       font: new PhetFont(12),
       fill: MotionsOfTheSunColors.accentColorProperty,
       pickable: false,

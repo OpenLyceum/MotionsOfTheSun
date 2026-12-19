@@ -79,7 +79,7 @@ export class SunPathsControlPanel {
 
   public constructor(model: SunPathsModel) {
     const strings = StringManager.getInstance().getSunPathsStrings();
-    const controls = StringManager.getInstance().getControls();
+    const controls = StringManager.getInstance().getControlStrings();
     const a11y = StringManager.getInstance().getSunPathsA11yStrings();
     const monthSPs = [
       controls.months.januaryStringProperty,

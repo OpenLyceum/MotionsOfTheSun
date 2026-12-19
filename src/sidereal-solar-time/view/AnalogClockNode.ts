@@ -211,7 +211,7 @@ export class AnalogClockNode extends ClockNode {
       ];
       for (const helper of helpers) {
         const hourPattern = new PatternStringProperty(
-          StringManager.getInstance().getControls().clockHourPatternStringProperty,
+          StringManager.getInstance().getControlStrings().clockHourPatternStringProperty,
           {
             hour: helper.prefix,
             ampm: helper.ampm,
