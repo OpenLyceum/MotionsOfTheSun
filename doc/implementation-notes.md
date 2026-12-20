@@ -2,7 +2,7 @@
 
 Developer companion to [model.md](./model.md).
 
-## High-level architecture
+## Architecture
 
 ```
 src/main.ts
@@ -200,7 +200,7 @@ Optional Zodiac mode: Lambert sky from `flashdev2/zodiacSimulator/` (`ZodiacSkyN
 
 ---
 
-## Design decisions (summary)
+## Key design decisions
 
 These are fixed and must not be re-derived:
 
@@ -228,36 +228,9 @@ These are fixed and must not be re-derived:
 
 ---
 
-## Testing
-
-Requires **Node ≥ 26**.
-
-- `npm test` (Vitest, `--expose-gc`): unit suites covering `SunEphemeris`, `SunPathsModel`, `SiderealSolarTimeModel`, `TimeMaster`, `ZodiacModel`, `TimeModel`, `SkyCoordinates`, `skyGraphics`, `HorizonHandedness`, `analemmaClosestDay`, `attachDayTimeMirrors`, `geocentricZodiacMath`, `zodiacBandGraphics`, `lambertProjection`, and WeakRef/GC disposal (`tests/memory-leak.test.ts`).
-- `npm run test:soak`: headless (`tests/soak/headless.soak.ts`) and browser (`tests/soak/browser.spec.ts`) memory soak suites.
-- `npm run test:fuzz` / `npm run test:fuzz:quick`: Playwright fuzz smoke (`tests/fuzz/fuzz.spec.ts`).
-- `npm run lint && npm run check && npm run check:architecture && npm run check:unused && npm run test:architecture && npm run build`: Biome lint, TypeScript checks, dependency-cruiser, Knip, architecture/plugin tests (`tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`), and production build.
-
----
-
 ## Colour scheme
 
 `src/MotionsOfTheSunColors.ts` defines `ProfileColorProperty` instances for "default" (dark) and "projector" (light) profiles. SceneryStack switches profiles automatically when the user toggles Projector Mode in Preferences. All colour references go through these properties — never hardcoded hex strings in view code. Zodiac band / axis colours: `zodiacBandDayColorProperty`, `zodiacBandNightColorProperty`, `earthAxisColorProperty`.
-
----
-
-## Deferred items
-
-All planned phases (0–8) are implemented. Optional future polish not in the plan:
-
-- `dispose()` calls: most nodes hold external Property listeners created via `.link()`. Add dispose logic once the sim enters a disposal path (e.g., screen deactivation).
-- `public/icons/icon.svg` brand alignment review.
-
----
-
-## Known gaps / TODOs
-
-- `dispose()` on view nodes that link to external Properties.
-- Projector-mode visual QA pass for Phase 7–8 widgets (clocks, calendar, balloons).
 
 ---
 
@@ -302,3 +275,21 @@ The horizon frame (+X north, +Y east, +Z zenith) is **left-handed**, and `SkyPro
 a pure rotation, so a projection that draws horizon-frame vectors must pass
 `frameMatrix: HORIZON_FRAME_MATRIX` (negates Y) — as `SunPathsSkyNode` does. Without it the Sun Paths
 dome is a mirror image. `tests/HorizonHandedness.test.ts` guards this (same fix as RotatingSky).
+
+---
+
+## Testing
+
+- `npm test` (Vitest, `--expose-gc`): unit suites covering `SunEphemeris`, `SunPathsModel`,
+  `SiderealSolarTimeModel`, `TimeMaster`, `ZodiacModel`, `TimeModel`, `SkyCoordinates`,
+  `skyGraphics`, `HorizonHandedness`, `analemmaClosestDay`, `attachDayTimeMirrors`,
+  `geocentricZodiacMath`, `zodiacBandGraphics`, `lambertProjection`, and WeakRef/GC disposal on
+  `SkyProjection` and `TimeModel` (`tests/memory-leak.test.ts`).
+
+---
+
+## Known gaps
+
+- Screen-lifetime view nodes link to external Properties without individual `dispose()` teardown
+  (`tests/memory-leak.test.ts` currently covers `SkyProjection` and `TimeModel`).
+- Projector-mode visual QA pass for analog clocks, calendar strip and hover balloons.

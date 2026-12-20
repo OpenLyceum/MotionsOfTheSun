@@ -275,6 +275,19 @@ Zodiac sign index: `floor(λ_normalized / (2π/12))` where λ_normalized ∈ [0,
 | Tropical year (JULIAN) | Y | solar days | 365.25 |
 | Sidereal day | — | h m s | ≈ 23 h 56 m 4 s |
 
+## Simplifications and assumptions
+
+- **Closed-form solar ephemeris and uniform `ε = 23.44°`.** Sun Paths uses the four-harmonic CCNMTL
+  / Flash Fourier series with 0-based day-of-year (`Jan 1 00:00 UT = 0.0`, wrapping modulo `365`),
+  while Screen 2 and the Lambert Zodiac view advance uniform ecliptic longitude over a `365`- or
+  `365.25`-day tropical year at fixed obliquity `23.44°`.
+- **Geometric horizon and Greenwich reference longitude.** Atmospheric refraction (`~34′`), solar
+  disc semi-diameter (`~16′`), nutation and parallax are omitted: sunrise and sunset occur at
+  geometric centre altitude `h = 0°`, and GMST stands in for local sidereal time (`0°` longitude).
+- **Fixed `41° N` observer in Lambert sky mode.** The optional Lambert azimuthal equal-area Zodiac
+  sky fixes the observer at `41° N` looking south with linear twilight interpolation across solar
+  altitudes `−7°` to `0°`.
+
 ## References
 
 - CCNMTL `sun-motion-simulator/src/utils.js` — source of all Sun Paths solar math (D1).
