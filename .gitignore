@@ -46,3 +46,6 @@ NAAP/decompiled/
 
 # Flash decompilation tooling (npm run decompile) — downloaded FFDec
 tools/ffdec/
+
+# Template-owned entries
+.vitest/
