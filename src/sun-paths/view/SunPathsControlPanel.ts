@@ -25,12 +25,14 @@ import { Range } from "scenerystack/dot";
 import { type Node, Text, VBox } from "scenerystack/scenery";
 import { NumberControl, PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, RectangularRadioButtonGroup } from "scenerystack/sun";
+import { monthDayFromDayOfYear } from "../../common/calendar.js";
 import { FLAT_RECTANGULAR_RADIO_BUTTON_OPTIONS } from "../../common/MotionsOfTheSunButtonOptions.js";
 import {
   MOTIONS_OF_THE_SUN_CHECKBOX_OPTIONS,
   MOTIONS_OF_THE_SUN_NUMBER_CONTROL_OPTIONS,
 } from "../../common/MotionsOfTheSunControlOptions.js";
 import { MotionsOfTheSunPanel } from "../../common/MotionsOfTheSunPanel.js";
+import { createDateStringProperty } from "../../common/view/createDateStringProperty.js";
 import { WorldMapNode } from "../../common/view/WorldMapNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
@@ -38,7 +40,6 @@ import {
   CONTROL_FONT_SIZE,
   DEFAULT_DAY_OF_YEAR,
   LATITUDE_RANGE,
-  MONTH_START_DOY,
   PANEL_CONTENT_SPACING,
   PANEL_TITLE_FONT_SIZE,
 } from "../../MotionsOfTheSunConstants.js";
@@ -50,16 +51,6 @@ import { SunClockNode } from "./SunClockNode.js";
 /** Flash 0-based integer DOY (Jan 1 = 0 … Dec 31 = 364). */
 const DAY_RANGE = new Range(0, 364);
 const TIME_RANGE = new Range(0, 24);
-
-/** Map 0-based DOY offset to month index 0–11. */
-const findMonthIndex = (doy0: number): number => {
-  for (let i = 0; i < 12; i++) {
-    if ((MONTH_START_DOY[i] ?? 0) <= doy0 && (i === 11 || doy0 < (MONTH_START_DOY[i + 1] ?? 366))) {
-      return i;
-    }
-  }
-  return 11;
-};
 
 /** Wrap a bold title + content children in a themed panel. */
 const titledPanel = (titleProperty: TReadOnlyProperty<string>, children: Node[]): MotionsOfTheSunPanel => {
@@ -81,20 +72,6 @@ export class SunPathsControlPanel {
     const strings = StringManager.getInstance().getSunPathsStrings();
     const controls = StringManager.getInstance().getControlStrings();
     const a11y = StringManager.getInstance().getSunPathsA11yStrings();
-    const monthSPs = [
-      controls.months.januaryStringProperty,
-      controls.months.februaryStringProperty,
-      controls.months.marchStringProperty,
-      controls.months.aprilStringProperty,
-      controls.months.mayStringProperty,
-      controls.months.juneStringProperty,
-      controls.months.julyStringProperty,
-      controls.months.augustStringProperty,
-      controls.months.septemberStringProperty,
-      controls.months.octoberStringProperty,
-      controls.months.novemberStringProperty,
-      controls.months.decemberStringProperty,
-    ];
     const monthShortSPs = [
       controls.monthsShort.januaryStringProperty,
       controls.monthsShort.februaryStringProperty,
@@ -129,13 +106,9 @@ export class SunPathsControlPanel {
     // ── Day-of-year control (Flash 0-based integer DOY) ─────────────────────
     const dayProperty = new NumberProperty(Math.max(0, Math.floor(DEFAULT_DAY_OF_YEAR)), { range: DAY_RANGE });
 
-    // Month-Day subtitle: reads string property values each time dayOfYear changes.
-    const monthDayProperty = new DerivedProperty([model.dayOfYearProperty], (day) => {
-      const doy0 = Math.max(0, Math.floor(day));
-      const mi = findMonthIndex(doy0);
-      const dayNum = doy0 - (MONTH_START_DOY[mi] ?? 0) + 1;
-      return `${monthSPs[mi]?.value ?? ""} ${dayNum}`;
-    });
+    const monthDayProperty = createDateStringProperty(
+      new DerivedProperty([model.dayOfYearProperty], monthDayFromDayOfYear),
+    );
 
     const dayControl = new NumberControl(controls.dayOfYearStringProperty, dayProperty, DAY_RANGE, {
       ...MOTIONS_OF_THE_SUN_NUMBER_CONTROL_OPTIONS,

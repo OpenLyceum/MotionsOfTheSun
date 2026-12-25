@@ -71,15 +71,21 @@ All files were copied with global renames:
 |---|---|
 | `common/SunEphemeris.ts` | Closed-form solar RA/dec/EoT/GMST from upstream CCNMTL `sun-motion-simulator/src/utils.js` (D1) |
 | `common/model/TimeMaster.ts` | Port of upstream NAAP `siderealSolarTime/TimeMaster.as` |
+| `common/calendar.ts` | Day-of-year → month and day |
+| `common/view/createDateStringProperty.ts` | Localized date text, live over date and locale |
+| `common/view/createDayOfYearSliderProperty.ts` | Day-of-year slider value for `TimeMaster` screens; keeps the time of day |
 | `common/TimeModel.ts` | Template-owned play/pause + speed timer (`timer` owns `timeSpeedProperty`; configured via `TIME_SPEED_MULTIPLIERS` in `MotionsOfTheSunConstants.ts`) |
 | `common/MotionsOfTheSunScreenIcons.ts` | Canvas-drawn home-screen / nav-bar icons for all three screens |
 | `sun-paths/view/SunNode.ts` | Draggable Sun disc (D6 pattern inspired by upstream `RotatingSky` `SkyStarsNode`) |
 | `sun-paths/view/AnalemmaNode.ts` | Figure-eight analemma overlay (with nearest-day lookup in `sun-paths/view/analemmaClosestDay.ts`) |
+| `sun-paths/view/declinationCircleHourAngle.ts` | Nearest point on the Sun's daily path, for time-of-day Sun drags |
+| `sun-paths/view/sunReadoutFormatters.ts` | Readout number formats |
 | `sun-paths/view/attachDayTimeMirrors.ts` | Synchronizes calendar-day and time-of-day mirror Properties for Sun Paths controls |
 | `sun-paths/view/ObserverFigureNode.ts` | Stick figure + shadow |
 | `sun-paths/view/EclipticOnHorizonNode.ts` | Ecliptic + optional month labels |
 | `sun-paths/view/SunDeclinationCircleNode.ts` | Sun's daily path small circle |
-| `sidereal-solar-time/view/OrbitViewNode.ts` | Top-down orbit; draggable Earth (globe + figure) |
+| `sidereal-solar-time/view/OrbitViewNode.ts` | Top-down orbit; draggable Earth (globe seen from above the North Pole + figure on its rim) |
+| `sidereal-solar-time/view/orbitGeometry.ts` | Year fraction → point on the orbit diagram (Earth, ticks, labels) |
 | `sidereal-solar-time/view/TimeJumpPanel.ts` | Four themed control sections with active-state highlighting |
 | `sidereal-solar-time/view/AnalogClockNode.ts` | Draggable analog solar/sidereal clocks (Phase 7.1) |
 | `sun-paths/view/CalendarStripNode.ts` | 12-month calendar strip with wrap-around drag (Phase 7.2) |
@@ -97,7 +103,7 @@ All files were copied with global renames:
 | `zodiac/view/ZodiacSkyNode.ts` | Optional Lambert sky: gradient + grid + equator + ecliptic + Sun |
 | `zodiac/view/ZodiacConstellationsNode.ts` | Lambert-projected constellation polylines + labels |
 | `zodiac/view/ZodiacSunStrip.ts` | Configurations-style strip: constellation starfield + Sun tick (D8; Flash lab lacked it) |
-| `zodiac/model/geocentricZodiacMath.ts` | Flash ZodiacViewer day→az / λ / globe-spin helpers |
+| `zodiac/model/geocentricZodiacMath.ts` | Ecliptic → equatorial vectors, calendar day and globe-spin helpers |
 | `zodiac/model/ZodiacFlashConstellationsData.ts` | Stick-figure star polylines from ZodiacViewer.as |
 | `zodiac/view/GeocentricZodiacNode.ts` | Lab geocentric Zodiac Explorer (`zodiac.swf` / zodiac016) |
 | `zodiac/view/zodiacBandGraphics.ts` | ±24° ecliptic band day/night gradient masks + axis helpers |
@@ -181,7 +187,7 @@ ZodiacScreenView (ScreenView)
   ├─ TimeControlNode
   └─ ResetAllButton
 
-pdomPlayAreaNode.pdomOrder  = [GeocentricZodiacNode hit target — sky mode has no separate pdom play target]
+pdomPlayAreaNode.pdomOrder  = [GeocentricZodiacNode hit target, ZodiacSkyNode (a description only; it has no controls)]
 pdomControlAreaNode.pdomOrder = [viewModeRadioGroup, time buttons ×6, slider, checkboxes ×3,
                                   timeControl, resetAllButton]
 ```
@@ -222,8 +228,8 @@ These are fixed and must not be re-derived:
 
 ## Timing, localization, and accessibility
 
-- **Template-owned `TimeModel`:** `src/common/TimeModel.ts` matches `SceneryStackTemplate` and is configured through constructor options rather than forked. `TIME_SPEED_MULTIPLIERS` (`NORMAL` = 1×, `SLOW` = 0.25×, `FAST` = 4×) lives in `src/MotionsOfTheSunConstants.ts`. `SunPathsModel` and `SiderealSolarTimeModel` pass `timeSpeedMultipliers`, alias `timeSpeedProperty` to `timer.timeSpeedProperty`, and read `timer.speedMultiplier` during `step(dt)`; `ZodiacModel` uses `TimeModel` for play/pause.
-- **Typed zodiac keys:** `ZodiacModel` exports `SIGN_KEYS` in ecliptic-longitude order, and `ZodiacScreenView` / `ZodiacScreenSummaryContent` resolve localized zodiac names via typed zodiac keys rather than untyped string indexing.
+- **Template-owned `TimeModel`:** `src/common/TimeModel.ts` matches `SceneryStackTemplate` and is configured through constructor options rather than forked. `TIME_SPEED_MULTIPLIERS` (`FAST` = 4×, `NORMAL` = 1×, `SLOW` = 0.25×) lives in `src/MotionsOfTheSunConstants.ts`. `SunPathsModel` and `SiderealSolarTimeModel` pass `timeSpeedMultipliers`, alias `timeSpeedProperty` to `timer.timeSpeedProperty` (their views pass `timer.timeSpeeds` to `TimeControlNode`), and read `timer.speedMultiplier` during `step(dt)`; `ZodiacModel` uses `TimeModel` for play/pause.
+- **Typed zodiac keys:** `ZodiacModel` exports `SIGN_KEYS` (constellations, in the order the Sun meets them), and `ZodiacScreenView` / `ZodiacScreenSummaryContent` resolve localized zodiac names via typed zodiac keys rather than untyped string indexing.
 - **Clock and time-control accessibility:** Each screen registers a `*ScreenSummaryContent` (live over model state) and `*KeyboardHelpContent` with explicit `pdomPlayAreaNode` / `pdomControlAreaNode` ordering. `SunClockNode` and `AnalogClockNode` give both the clock face and its focusable hour and minute hands localized `accessibleName`s wired from `SunPathsControlPanel` and `TimeJumpPanel`.
 
 ---
@@ -257,7 +263,7 @@ siderealDay = dayOfYear * 1.0027397260273974;
 globe.setRotationAngle((siderealDay % 1) * 360);
 ```
 
-Port maps Flash az → ecliptic longitude via `λ_deg = −earthAz − 90` (`geocentricSunLongitudeRad`), calibrated so VE ≈ λ 0° and WS ≈ λ 270°. Obliquity normalized to 23.44° (D2).
+In Flash the Sun's ecliptic longitude is `λ_deg = −earthAz − 90`, whose phase is about 2° from the equinox. The port places the Sun at `ZodiacModel.sunLongitudeRadProperty` instead, so the sphere agrees with the zodiac strip and the date. Obliquity normalized to 23.44° (D2).
 
 ### vs. `zodiacSimulator` (optional Lambert sky)
 
@@ -266,7 +272,7 @@ Port maps Flash az → ecliptic longitude via `λ_deg = −earthAz − 90` (`geo
 | Viewpoint | Geocentric; Earth at sphere center | Observer on Earth (lat 41°N) |
 | Projection | 3D celestial sphere (`SkyProjection`) | Lambert azimuthal equal-area |
 | Horizon | None | Masked; twilight sky gradient |
-| Sun position | From calendar DOY via az → λ | From `solarDaysSinceVE` → λ |
+| Sun position | Flash: calendar DOY via az → λ; port: `solarDaysSinceVE` → λ | From `solarDaysSinceVE` → λ |
 | Port node | `GeocentricZodiacNode` (default) | `ZodiacSkyNode` (optional mode) |
 
 ### Horizon-frame handedness
@@ -283,8 +289,10 @@ dome is a mirror image. `tests/HorizonHandedness.test.ts` guards this (same fix 
 - `npm test` (Vitest, `--expose-gc`): unit suites covering `SunEphemeris`, `SunPathsModel`,
   `SiderealSolarTimeModel`, `TimeMaster`, `ZodiacModel`, `TimeModel`, `SkyCoordinates`,
   `skyGraphics`, `HorizonHandedness`, `analemmaClosestDay`, `attachDayTimeMirrors`,
-  `geocentricZodiacMath`, `zodiacBandGraphics`, `lambertProjection`, and WeakRef/GC disposal on
+  `geocentricZodiacMath`, `zodiacBandGraphics`, `lambertProjection`, `calendarText`, `dayOfYearSlider`,
+  `viewGeometry` (orbit labels, Sun visibility and dragging), and WeakRef/GC disposal on
   `SkyProjection` and `TimeModel` (`tests/memory-leak.test.ts`).
+- `npx playwright test tests/browser`: Sun drag, world-map and clock clicks, and a live language change in Chromium.
 
 ---
 

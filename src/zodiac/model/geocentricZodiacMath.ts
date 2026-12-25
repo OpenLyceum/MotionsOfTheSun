@@ -6,17 +6,13 @@
  *
  * Flash places the Sun and Earth on the horizon plane with latitude 66.5° and
  * LST = 18h so the north ecliptic pole sits at the zenith — that plane *is* the
- * ecliptic. Sun ecliptic longitude follows from the Flash azimuth formula.
+ * ecliptic. Flash derives the Sun's longitude from the calendar day with a phase
+ * about 2° from the equinox used elsewhere in the sim; this port uses
+ * `ZodiacModel.sunLongitudeRadProperty` instead, so both views agree.
  */
 
 import { Vector3 } from "scenerystack/dot";
-import { OBLIQUITY_DEG, SIDEREAL_RATE, VE_DOY_OFFSET } from "../../MotionsOfTheSunConstants.js";
-
-/** Degrees of solar motion per calendar day (−360/365). */
-const ZODIAC_GEOCENTRIC_AZ_RATE_DEG = -360 / 365;
-
-/** Phase offset so day 0 ≈ early January / Capricorn (Flash `+ 10.8`). */
-const ZODIAC_GEOCENTRIC_AZ_OFFSET_DAYS = 10.8;
+import { OBLIQUITY_DEG, SIDEREAL_RATE, SOLAR_TIME_AT_EPOCH, VE_DOY_OFFSET } from "../../MotionsOfTheSunConstants.js";
 
 /** Flash `zodiacBandHalfAngle` (degrees from ecliptic). */
 export const ZODIAC_BAND_HALF_ANGLE_DEG = 24;
@@ -40,27 +36,6 @@ const OBLIQUITY_RAD = OBLIQUITY_DEG * (Math.PI / 180);
 const COS_EPS = Math.cos(OBLIQUITY_RAD);
 const SIN_EPS = Math.sin(OBLIQUITY_RAD);
 const TWO_PI = 2 * Math.PI;
-const DEG = Math.PI / 180;
-
-/**
- * Flash Earth azimuth on the ecliptic/horizon plane (degrees):
- * `az = −360/365 × (dayOfYear + 10.8)`.
- * @internal Exported for unit tests; not part of the application API.
- */
-export const geocentricEarthAzDeg = (dayOfYear: number): number =>
-  ZODIAC_GEOCENTRIC_AZ_RATE_DEG * (dayOfYear + ZODIAC_GEOCENTRIC_AZ_OFFSET_DAYS);
-
-/**
- * Sun ecliptic longitude (radians) matching Flash Sun-on-rim placement.
- * Calibrated so March ~20 (VE) → λ ≈ 0 and late December (WS) → λ ≈ 270°.
- *
- * `λ_deg = −earthAz − 90`.
- */
-export const geocentricSunLongitudeRad = (dayOfYear: number): number => {
-  const earthAz = geocentricEarthAzDeg(dayOfYear);
-  const lonDeg = -earthAz - 90;
-  return (((lonDeg * DEG) % TWO_PI) + TWO_PI) % TWO_PI;
-};
 
 /**
  * Unit vector of a point on the ecliptic at longitude `lonRad` (β = 0), in the
@@ -102,10 +77,8 @@ export const geocentricGlobeRotationRad = (dayOfYear: number): number => {
 };
 
 /**
- * Calendar day-of-year in [0, 365) from TimeMaster solar days since VE.
- * Matches ZodiacModel's month/day arithmetic (VE_DOY_OFFSET ≈ March 20).
+ * Calendar day-of-year in [0, 365) from TimeMaster solar days since VE. The epoch
+ * is noon, so it falls half a day into March 20 and the date changes at midnight.
  */
-export const calendarDayOfYearFromDaysSinceVE = (daysSinceVE: number, solarTimeAtEpoch = 0.5): number => {
-  const adjusted = daysSinceVE - solarTimeAtEpoch;
-  return (((adjusted + VE_DOY_OFFSET) % 365) + 365) % 365;
-};
+export const calendarDayOfYearFromDaysSinceVE = (daysSinceVE: number): number =>
+  (((daysSinceVE + SOLAR_TIME_AT_EPOCH + VE_DOY_OFFSET) % 365) + 365) % 365;

@@ -29,8 +29,11 @@ const KEYBOARD_TIME_STEP_HOURS = 0.25;
 
 export type AttachSkyCameraInteractionOptions = {
   projection: SkyProjection;
-  /** Narrowed sky interface (D9): only the sidereal-time advance method is required. */
-  sky: { advanceSiderealTime(hours: number): void };
+  /**
+   * Narrowed sky interface (D9): only the sidereal-time advance method is required.
+   * Omit it for a view with no Ctrl mode; Ctrl-drag then rotates freely.
+   */
+  sky?: { advanceSiderealTime(hours: number): void };
   /** Localized accessible name for the focusable sky region. */
   accessibleNameProperty: TReadOnlyProperty<string>;
   /** Localized help text describing arrow / Alt / Ctrl modes. */
@@ -66,7 +69,7 @@ export const attachSkyCameraInteraction = <T extends Node>(
           metaKey?: boolean;
         } | null;
         lastPoint = event.pointer.point.copy();
-        dragMode = domEvent?.altKey ? "zenith" : domEvent?.ctrlKey || domEvent?.metaKey ? "ncp" : "simple";
+        dragMode = domEvent?.altKey ? "zenith" : sky && (domEvent?.ctrlKey || domEvent?.metaKey) ? "ncp" : "simple";
       },
       drag: (event) => {
         if (!lastPoint) {
@@ -80,7 +83,7 @@ export const attachSkyCameraInteraction = <T extends Node>(
             projection.rotateAboutZenith(dx * SKY_ROTATE_SPEED);
             break;
           case "ncp":
-            sky.advanceSiderealTime(-dx * SKY_TIME_DRAG_RATE);
+            sky?.advanceSiderealTime(-dx * SKY_TIME_DRAG_RATE);
             break;
           default:
             projection.rotateBy(dx * SKY_ROTATE_SPEED, dy * SKY_ROTATE_SPEED);
@@ -99,7 +102,7 @@ export const attachSkyCameraInteraction = <T extends Node>(
       keys: [
         ...MotionsOfTheSunHotkeyData.ROTATE_SKY_KEYS,
         ...MotionsOfTheSunHotkeyData.ROTATE_ABOUT_ZENITH_KEYS,
-        ...MotionsOfTheSunHotkeyData.ADVANCE_SIDEREAL_TIME_KEYS,
+        ...(sky ? MotionsOfTheSunHotkeyData.ADVANCE_SIDEREAL_TIME_KEYS : []),
       ],
       fireOnHold: true,
       fire: (_event, keysPressed) => {
@@ -116,7 +119,7 @@ export const attachSkyCameraInteraction = <T extends Node>(
 
         if (keysPressed === "ctrl+arrowLeft" || keysPressed === "ctrl+arrowRight") {
           const sign = keysPressed === "ctrl+arrowLeft" ? 1 : -1;
-          sky.advanceSiderealTime(sign * KEYBOARD_TIME_STEP_HOURS);
+          sky?.advanceSiderealTime(sign * KEYBOARD_TIME_STEP_HOURS);
           return;
         }
 

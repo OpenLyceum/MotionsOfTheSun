@@ -5,7 +5,7 @@
  * model's decimal dayOfYear (integer part = calendar day, fraction = time / 24).
  *
  * A single syncing flag blocks axon reentry: setting time to 24 h advances
- * dayOfYear to the next midnight, and the reverse link would otherwise set
+ * dayOfYear to the next midnight (Dec 31 wraps to Jan 1), and the reverse link would otherwise set
  * timeProperty to 0 while it is still notifying (fuzz ?ea). After that write
  * settles, a microtask pulls the mirrors so time wraps to 0 without reentry.
  */
@@ -64,7 +64,10 @@ export function attachDayTimeMirrors(
     syncing = true;
     try {
       const intDay = Math.floor(dayOfYearProperty.value);
-      const newDay = dayOfYearProperty.range.constrainValue(intDay + time / 24);
+      const { min, max } = dayOfYearProperty.range;
+      const nextDay = intDay + time / 24;
+      // 24 h on December 31 is midnight on January 1.
+      const newDay = nextDay >= max ? min : nextDay;
       if (Math.abs(dayOfYearProperty.value - newDay) > 1e-9) {
         dayOfYearProperty.value = newDay;
       }

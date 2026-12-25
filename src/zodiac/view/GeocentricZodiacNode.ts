@@ -8,8 +8,8 @@
  *
  * Flash setup: latitude 66.5° + LST 18h puts the north ecliptic pole at the
  * zenith so the horizon plane coincides with the ecliptic — Sun/Earth azimuth
- * motion is ecliptic longitude. We place those bodies via
- * {@link geocentricSunLongitudeRad} in the equatorial frame used by
+ * motion is ecliptic longitude. We place the Sun at the model's ecliptic
+ * longitude (shared with the zodiac strip) in the equatorial frame used by
  * {@link SkyProjection}.
  */
 
@@ -30,12 +30,11 @@ import {
 } from "../../common/view/skyGraphics.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
-import { CONTROL_FONT_SIZE, OBLIQUITY_DEG, SOLAR_TIME_AT_EPOCH } from "../../MotionsOfTheSunConstants.js";
+import { CONTROL_FONT_SIZE, OBLIQUITY_DEG } from "../../MotionsOfTheSunConstants.js";
 import {
   calendarDayOfYearFromDaysSinceVE,
   eclipticLongitudeToVector3,
   geocentricGlobeRotationRad,
-  geocentricSunLongitudeRad,
   ZODIAC_AXIS_EXTENT,
   ZODIAC_AXIS_LINE_WIDTH,
   ZODIAC_BAND_HALF_ANGLE_DEG,
@@ -54,6 +53,8 @@ const NCP = new Vector3(0, 0, 1);
 const ECLIPTIC_POLE = raDecToVector3(18, 90 - OBLIQUITY_DEG);
 const SUN_DISK_RADIUS_PX = 10;
 const DASH = [5, 4];
+/** How far left of centre the equator label sits, as a fraction of the sphere radius. */
+const EQUATOR_LABEL_OFFSET_FRACTION = 0.75;
 /** Flash `maxViewerAltitude` — applied in {@link SkyProjection.rotateBy}. */
 const MAX_ELEVATION_RAD = ZODIAC_MAX_VIEWER_ALTITUDE_DEG * DEG;
 
@@ -100,13 +101,10 @@ export class GeocentricZodiacNode extends Node {
     });
     const projection = this.projection;
 
-    const calendarDayProperty = new DerivedProperty(
+    const globeRotationProperty = new DerivedProperty(
       [model.timeMaster.solarDaysSinceVernalEquinoxProperty],
-      (daysSinceVE) => calendarDayOfYearFromDaysSinceVE(daysSinceVE, SOLAR_TIME_AT_EPOCH),
+      (daysSinceVE) => geocentricGlobeRotationRad(calendarDayOfYearFromDaysSinceVE(daysSinceVE)),
     );
-
-    const sunLonProperty = new DerivedProperty([calendarDayProperty], geocentricSunLongitudeRad);
-    const globeRotationProperty = new DerivedProperty([calendarDayProperty], geocentricGlobeRotationRad);
 
     // ── Hit target + camera interaction ───────────────────────────────────
     const a11y = StringManager.getInstance().getZodiacA11yStrings();
@@ -116,12 +114,8 @@ export class GeocentricZodiacNode extends Node {
     });
     attachSkyCameraInteraction(hitTarget, {
       projection,
-      sky: {
-        advanceSiderealTime: () => undefined,
-      },
-      accessibleNameProperty: a11y.controls.viewModeStringProperty,
-      accessibleHelpTextProperty:
-        StringManager.getInstance().getSunPathsA11yStrings().controls.skyViewHelpStringProperty,
+      accessibleNameProperty: a11y.controls.celestialSphereStringProperty,
+      accessibleHelpTextProperty: a11y.controls.celestialSphereHelpStringProperty,
     });
 
     // ── Layers ────────────────────────────────────────────────────────────
@@ -214,6 +208,16 @@ export class GeocentricZodiacNode extends Node {
     });
 
     const labelLayer = new Node({ pickable: false });
+    const equatorLabel = new Text(
+      StringManager.getInstance().getZodiacScreenStrings().celestialEquatorLabelStringProperty,
+      {
+        font: new PhetFont({ size: CONTROL_FONT_SIZE - 1, style: "italic" }),
+        fill: MotionsOfTheSunColors.celestialEquatorColorProperty,
+        maxWidth: 110,
+        visibleProperty: model.celestialEquatorLabelVisibleProperty,
+      },
+    );
+    labelLayer.addChild(equatorLabel);
     const labelNodes: { key: string; text: Text; world: Vector3 }[] = [];
     for (const c of ZODIAC_FLASH_CONSTELLATIONS) {
       const labelProp = signLabelProperties.get(c.key);
@@ -309,6 +313,22 @@ export class GeocentricZodiacNode extends Node {
       }
     }
 
+    /** Screen point on the near half of the equator, partway toward the left limb. */
+    const equatorLabelAnchor = (): Vector2 => {
+      const targetX = center.x - radius * EQUATOR_LABEL_OFFSET_FRACTION;
+      let anchor = center;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      for (const world of equatorPoints) {
+        const { point, depth } = projection.projectWithDepth(world);
+        const distance = Math.abs(point.x - targetX);
+        if (depth >= 0 && distance < bestDistance) {
+          bestDistance = distance;
+          anchor = point;
+        }
+      }
+      return anchor;
+    };
+
     const toGlobe = (v: Vector3): Vector2 => {
       const { point } = projection.projectWithDepth(v);
       return center.plus(point.minus(center).timesScalar(GLOBE_SCALE));
@@ -333,7 +353,7 @@ export class GeocentricZodiacNode extends Node {
     Multilink.multilink(
       [
         projection.viewMatrixProperty,
-        sunLonProperty,
+        model.sunLongitudeRadProperty,
         globeRotationProperty,
         model.celestialEquatorLabelVisibleProperty,
         MotionsOfTheSunColors.zodiacBandDayColorProperty,
@@ -364,6 +384,7 @@ export class GeocentricZodiacNode extends Node {
         equatorBack.shape = equatorBackShape;
         equatorFront.visible = showEquator;
         equatorBack.visible = showEquator;
+        equatorLabel.leftBottom = equatorLabelAnchor();
 
         const bandEdgeFrontShape = new Shape();
         const bandEdgeBackShape = new Shape();

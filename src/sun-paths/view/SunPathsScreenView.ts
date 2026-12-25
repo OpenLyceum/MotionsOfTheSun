@@ -14,7 +14,7 @@
 
 import { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { Rectangle, VBox } from "scenerystack/scenery";
+import { HBox, Rectangle, VBox } from "scenerystack/scenery";
 import { ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Utterance } from "scenerystack/utterance-queue";
@@ -84,21 +84,27 @@ export class SunPathsScreenView extends ScreenView {
     const readoutPanel = new SunReadoutPanel(model);
 
     const timeAndLocationPanel = controls.timeAndLocationPanel;
-    timeAndLocationPanel.right = this.layoutBounds.maxX - SCREEN_VIEW_MARGIN;
-    timeAndLocationPanel.top = this.layoutBounds.minY + SCREEN_VIEW_MARGIN;
-    this.addChild(timeAndLocationPanel);
-
     const rightStack = new VBox({
       align: "right",
       spacing: SCREEN_VIEW_MARGIN,
       children: [controls.animationControlsPanel, controls.generalSettingsPanel, readoutPanel],
     });
-    rightStack.right = timeAndLocationPanel.left - SCREEN_VIEW_MARGIN;
-    rightStack.top = timeAndLocationPanel.top;
-    this.addChild(rightStack);
+
+    // One layout box keeps the gap between the columns when a language change
+    // resizes a panel; the rail stays pinned to the right margin.
+    const rightRail = new HBox({
+      align: "top",
+      spacing: SCREEN_VIEW_MARGIN,
+      children: [rightStack, timeAndLocationPanel],
+    });
+    rightRail.localBoundsProperty.link(() => {
+      rightRail.right = this.layoutBounds.maxX - SCREEN_VIEW_MARGIN;
+      rightRail.top = this.layoutBounds.minY + SCREEN_VIEW_MARGIN;
+    });
+    this.addChild(rightRail);
 
     // ── Horizon dome (left of the panels) ─────────────────────────────────────
-    const playRight = rightStack.left - SCREEN_VIEW_MARGIN;
+    const playRight = rightRail.left - SCREEN_VIEW_MARGIN;
     const playLeft = this.layoutBounds.minX + SCREEN_VIEW_MARGIN;
     const playTop = this.layoutBounds.minY + SCREEN_VIEW_MARGIN;
     const playBottom = this.layoutBounds.maxY - RESET_ALL_BUTTON_BOTTOM_MARGIN - 60;
@@ -111,6 +117,7 @@ export class SunPathsScreenView extends ScreenView {
     const a11y = StringManager.getInstance().getSunPathsA11yStrings();
     const timeControl = new TimeControlNode(model.timer.isPlayingProperty, {
       timeSpeedProperty: model.timeSpeedProperty,
+      timeSpeeds: [...model.timer.timeSpeeds],
       ...TIME_CONTROL_SPEED_RADIO_OPTIONS,
       playPauseStepButtonOptions: {
         ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,

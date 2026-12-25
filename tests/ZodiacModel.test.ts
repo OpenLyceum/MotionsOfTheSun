@@ -6,7 +6,7 @@
  */
 
 import { beforeEach, describe, expect, it } from "vitest";
-import { ZodiacModel } from "../src/zodiac/model/ZodiacModel.js";
+import { SIGN_KEYS, ZodiacModel } from "../src/zodiac/model/ZodiacModel.js";
 
 const DEG: number = Math.PI / 180;
 const TWO_PI: number = 2 * Math.PI;
@@ -88,41 +88,33 @@ describe("ZodiacModel", () => {
     expect(intensity).toBeCloseTo(0.5, 6);
   });
 
-  it("month arithmetic: VE noon → ≈ March 20 (±1 day)", () => {
-    // At reset, solarDaysSinceVE = 0 (solar=0.5, SOLAR_TIME_AT_EPOCH=0.5)
-    // adjusted = 0 - 0.5 = -0.5; doy = (-0.5 + 78) % 365 = 77.5
-    // MONTH_START_DOY[2]=59 (March) → monthIndex=2, day=floor(77.5-59+1)=19
-    // Porting plan says "≈ March 20", tolerance ±1 day
-    const { monthIndex, day } = model.monthDayProperty.value;
-    expect(monthIndex).toBe(2); // March
-    expect(Math.abs(day - 20)).toBeLessThanOrEqual(1);
+  it("the vernal equinox falls on March 20, from midnight to midnight", () => {
+    expect(model.monthDayProperty.value).toEqual({ monthIndex: 2, day: 20 });
+    model.timeMaster.setSolarTime(0.001);
+    expect(model.monthDayProperty.value).toEqual({ monthIndex: 2, day: 20 });
+    model.timeMaster.setSolarTime(-0.001);
+    expect(model.monthDayProperty.value).toEqual({ monthIndex: 2, day: 19 });
+    model.timeMaster.setSolarTime(1.001);
+    expect(model.monthDayProperty.value).toEqual({ monthIndex: 2, day: 21 });
   });
 
-  it("month arithmetic across the VE wrap (VE − 30 days → February 18 ± 1)", () => {
-    // solarDaysSinceVE ≈ 365 - 30 = 335 (30 days before next VE)
-    // adjusted = 335 - 0.5 = 334.5
-    // doy = (334.5 + 78) % 365 = 412.5 % 365 = 47.5
-    // MONTH_START_DOY[1] = 31, MONTH_START_DOY[2] = 59
-    // 47.5 in [31, 59) → February, day = floor(47.5 - 31 + 1) = 17 or 18
-    const Y = model.timeMaster.tropicalYear;
-    model.timeMaster.setSolarTime(0.5 + (Y - 30), 0); // 30 days before end of year
-
-    const { monthIndex, day } = model.monthDayProperty.value;
-    expect(monthIndex).toBe(1); // February
-    expect(Math.abs(day - 18)).toBeLessThanOrEqual(1);
+  it("30 days before the vernal equinox is February 18", () => {
+    model.timeMaster.setSolarTime(0.5 + model.timeMaster.tropicalYear - 30);
+    expect(model.monthDayProperty.value).toEqual({ monthIndex: 1, day: 18 });
   });
 
-  it("sun sign index: VE → Aries (index 0)", () => {
-    // At VE, lon ≈ 0 → Aries = index 0
-    // At reset, solarDaysSinceVE = 0.5, lon is tiny
-    expect(model.sunSignIndexProperty.value).toBe(0);
-  });
-
-  it("sun sign index: +0.25 year → Cancer (index 3)", () => {
-    // SS: lon ≈ π/2 → index = floor((π/2 / 2π) × 12) = floor(3) = 3 → Cancer
-    const Y = model.timeMaster.tropicalYear;
-    model.timeMaster.setSolarTime(0.5 + 0.25 * Y, 0);
-    expect(model.sunSignIndexProperty.value).toBe(3);
+  it("names the constellation behind the Sun, not the astrological sign", () => {
+    const constellationAfter = (days: number): string | undefined => {
+      model.timeMaster.setSolarTime(0.5 + days);
+      return SIGN_KEYS[model.sunConstellationIndexProperty.value];
+    };
+    expect(constellationAfter(0)).toBe("pisces"); // March 20
+    expect(constellationAfter(3)).toBe("pisces"); // March 23
+    expect(constellationAfter(39)).toBe("aries"); // April 28
+    expect(constellationAfter(200)).toBe("virgo"); // October 6
+    expect(constellationAfter(260)).toBe("scorpius"); // Ophiuchus counts as Scorpius
+    expect(constellationAfter(350)).toBe("aquarius"); // March 5
+    expect(constellationAfter(364)).toBe("pisces");
   });
 
   it("siderealTimeRad stays in [0, 2π)", () => {

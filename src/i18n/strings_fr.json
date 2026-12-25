@@ -29,18 +29,18 @@
     "hourCircleZero": "0ʰ",
     "nadir": "Nadir",
     "months": {
-      "january": "Janvier",
-      "february": "Février",
-      "march": "Mars",
-      "april": "Avril",
-      "may": "Mai",
-      "june": "Juin",
-      "july": "Juillet",
-      "august": "Août",
-      "september": "Septembre",
-      "october": "Octobre",
-      "november": "Novembre",
-      "december": "Décembre"
+      "january": "janvier",
+      "february": "février",
+      "march": "mars",
+      "april": "avril",
+      "may": "mai",
+      "june": "juin",
+      "july": "juillet",
+      "august": "août",
+      "september": "septembre",
+      "october": "octobre",
+      "november": "novembre",
+      "december": "décembre"
     },
     "monthsShort": {
       "january": "Jan",
@@ -60,7 +60,8 @@
     "eastAbbreviation": "E",
     "southAbbreviation": "S",
     "westAbbreviation": "O",
-    "clockHourPattern": "{{hour}} {{ampm}}"
+    "clockHourPattern": "{{hour}} {{ampm}}",
+    "datePattern": "{{day}} {{month}}"
   },
   "keyboardHelp": {
     "sky": "Ciel",
@@ -77,7 +78,12 @@
     "orbitEarth": "Déplacer la Terre en orbite",
     "orbitEarthDescription": "Les flèches avancent ou reculent d'un jour solaire. Maj plus flèches avancent ou reculent d'un jour sidéral.",
     "analogClockHands": "Aiguilles de l'horloge analogique",
-    "analogClockHandsDescription": "Les flèches déplacent l'aiguille focalisée de cinq minutes."
+    "analogClockHandsDescription": "Les flèches déplacent l'aiguille focalisée de cinq minutes.",
+    "celestialSphere": "Sphère céleste",
+    "rotateSphere": "Faire pivoter la sphère",
+    "rotateSphereDescription": "Les flèches font pivoter la sphère céleste. Faites glisser avec la souris pour la même rotation libre.",
+    "rotateAboutPoles": "Pivoter autour des pôles",
+    "rotateAboutPolesDescription": "Alt plus les flèches font tourner la sphère uniquement autour de l'axe des pôles. Correspond à Alt-glisser."
   },
   "siderealSolarTime": {
     "solarTimeLabel": "Temps Solaire",
@@ -179,7 +185,7 @@
     "sunPaths": {
       "screenSummary": {
         "playArea": "La zone de jeu affiche un diagramme d'horizon avec la trajectoire quotidienne du Soleil dans le ciel pour une latitude et une date choisies.",
-        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène l'écran à son état initial.",
+        "controlArea": "La zone de contrôle comporte des commandes de latitude, de jour de l'année et d'heure du jour, des réglages d'animation, des options d'affichage, les valeurs de la position du Soleil, des commandes de lecture et de pause et un bouton Tout réinitialiser.",
         "interactionHint": "Explorez l'écran en interagissant avec ses commandes."
       },
       "currentDetails": "C'est le jour {{day}} de l'année à la latitude {{latitude}} degrés. Le Soleil est à une altitude de {{altitude}} degrés, azimut {{azimuth}} degrés.",
@@ -196,7 +202,7 @@
         "worldMap": "Carte du monde, sélecteur de latitude",
         "worldMapHelp": "Faites glisser vers le haut ou le bas sur la carte pour fixer la latitude de l'observateur. Les flèches changent la latitude d'un degré.",
         "clock": "Horloge de l'heure du jour",
-        "clockHelp": "Une horloge de 24 heures avec aiguilles des heures et des minutes. Faites glisser une aiguille pour fixer l'heure. Les flèches changent l'heure de cinq minutes.",
+        "clockHelp": "Une horloge de 24 heures avec aiguilles des heures et des minutes. Faites glisser une aiguille, ou appuyez sur le cadran, pour fixer l'heure. Les flèches changent l'heure de cinq minutes sur une aiguille et de quinze minutes sur le cadran. Passer minuit avance ou recule la date.",
         "hourHand": "Aiguille des heures",
         "minuteHand": "Aiguille des minutes",
         "animationMode": "Boutons radio du mode d'animation",
@@ -214,7 +220,7 @@
     "siderealSolarTime": {
       "screenSummary": {
         "playArea": "La zone de jeu montre la Terre en rotation et en orbite autour du Soleil, comparant le jour sidéral au jour solaire.",
-        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène l'écran à son état initial.",
+        "controlArea": "La zone de contrôle comporte des options de durée de l'année, un curseur du jour de l'année, des boutons pour avancer ou reculer de jours solaires ou sidéraux ou pour aller à une heure ou à une saison, des commandes de lecture et de pause et un bouton Tout réinitialiser.",
         "interactionHint": "Explorez l'écran en interagissant avec ses commandes."
       },
       "currentDetails": "La Terre est à {{solarDays}} jours solaires ({{siderealDays}} jours sidéraux) après l'équinoxe vernal ; le temps solaire est {{solarClock}}.",
@@ -241,13 +247,17 @@
     "zodiac": {
       "screenSummary": {
         "playArea": "La zone de jeu montre une sphère céleste géocentrique avec la Terre au centre, le Soleil sur l'écliptique et les constellations du zodiaque. Faites glisser pour faire pivoter la vue ; utilisez le curseur du jour de l'année pour parcourir l'année.",
-        "controlArea": "La zone de contrôle comporte un bouton Tout réinitialiser qui ramène l'écran à son état initial.",
+        "playAreaSky": "La zone de jeu montre le ciel vu par un observateur à la latitude 41 degrés nord regardant vers le sud, avec le Soleil, l'écliptique, l'équateur céleste et les constellations du zodiaque. Utilisez le curseur du jour de l'année pour parcourir l'année.",
+        "controlArea": "La zone de contrôle comporte des options de mode d'affichage, des boutons pour avancer ou reculer de quelques heures ou d'un mois, un curseur du jour de l'année, des options d'étiquettes, des commandes de lecture et de pause et un bouton Tout réinitialiser.",
         "interactionHint": "Explorez l'écran en interagissant avec ses commandes."
       },
-      "currentDetails": "Le Soleil est en {{sign}} le {{month}} {{day}}. Il est {{clockTime}} heure solaire locale.",
+      "currentDetails": "Le Soleil est en {{sign}} le {{date}}. Il est {{clockTime}} heure solaire locale.",
+      "skyViewDescription": "Vue du ciel vers le sud depuis la latitude 41 degrés nord. L'altitude du Soleil est de {{altitude}} degrés.",
       "controls": {
         "dayOfYearSlider": "Curseur du jour de l'année",
         "viewMode": "Mode d'affichage",
+        "celestialSphere": "Sphère céleste",
+        "celestialSphereHelp": "Les flèches font pivoter la vue ; Alt plus flèches la fait pivoter autour de l'axe des pôles.",
         "timeControl": "Contrôles de lecture et de pause"
       },
       "responses": {

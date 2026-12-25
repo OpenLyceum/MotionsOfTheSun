@@ -39,13 +39,13 @@ const hoursToRadians = (hours: number): number => hours * HOURS_TO_RAD;
 const radiansToHours = (rad: number): number => rad / HOURS_TO_RAD;
 
 /** Wraps an hour value into [0, 24). */
-export const normalizeHours = (hours: number): number => ((hours % HOURS_PER_DAY) + HOURS_PER_DAY) % HOURS_PER_DAY;
+const normalizeHours = (hours: number): number => ((hours % HOURS_PER_DAY) + HOURS_PER_DAY) % HOURS_PER_DAY;
 
 /** Wraps a degree value into [0, 360). */
 const normalizeDegrees = (deg: number): number => ((deg % 360) + 360) % 360;
 
 /** Hour angle H = LST − RA, wrapped into [−12, 12) hours. */
-export const hourAngle = (raHours: number, lstHours: number): number => {
+const hourAngle = (raHours: number, lstHours: number): number => {
   const h = normalizeHours(lstHours - raHours);
   return h >= HOURS_PER_DAY / 2 ? h - HOURS_PER_DAY : h;
 };

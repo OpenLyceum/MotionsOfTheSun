@@ -38,7 +38,7 @@ const motionsOfTheSunQueryParameters = QueryStringMachine.getAll({
   day: {
     type: "number",
     defaultValue: DEFAULT_DAY_OF_YEAR,
-    isValidValue: (value: number) => value >= 0 && value < 366,
+    isValidValue: (value: number) => value >= 0 && value < 365,
     public: true,
   },
 });

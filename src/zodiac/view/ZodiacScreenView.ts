@@ -17,8 +17,6 @@
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
-import { DerivedProperty, Property } from "scenerystack/axon";
-import { Range, roundSymmetric } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, type Node, Rectangle, Text, VBox } from "scenerystack/scenery";
@@ -38,16 +36,13 @@ import {
   MOTIONS_OF_THE_SUN_CHECKBOX_OPTIONS,
   MOTIONS_OF_THE_SUN_SLIDER_OPTIONS,
 } from "../../common/MotionsOfTheSunControlOptions.js";
+import { createDateStringProperty } from "../../common/view/createDateStringProperty.js";
+import { createDayOfYearSliderProperty } from "../../common/view/createDayOfYearSliderProperty.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
-import {
-  CONTROL_FONT_SIZE,
-  SCREEN_VIEW_MARGIN,
-  SIMPLE_TROPICAL_YEAR,
-  ZODIAC_STRIP_WIDTH,
-} from "../../MotionsOfTheSunConstants.js";
+import { CONTROL_FONT_SIZE, SCREEN_VIEW_MARGIN, ZODIAC_STRIP_WIDTH } from "../../MotionsOfTheSunConstants.js";
 import type { ZodiacModel } from "../model/ZodiacModel.js";
-import { MONTH_NAMES, SIGN_KEYS } from "../model/ZodiacModel.js";
+import { SIGN_KEYS } from "../model/ZodiacModel.js";
 import { GeocentricZodiacNode } from "./GeocentricZodiacNode.js";
 import { ZodiacConstellationsNode } from "./ZodiacConstellationsNode.js";
 import { ZodiacScreenSummaryContent } from "./ZodiacScreenSummaryContent.js";
@@ -105,17 +100,9 @@ export class ZodiacScreenView extends ScreenView {
     const skyNode = new ZodiacSkyNode(model, SKY_WIDTH);
     skyNode.x = SKY_LEFT;
     skyNode.y = SKY_TOP;
-    skyNode.setLabelStrings(
-      strings.eclipticLabelStringProperty.value,
-      strings.celestialEquatorLabelStringProperty.value,
-    );
     this.addChild(skyNode);
 
-    const constellationLabelStrings = Object.fromEntries(
-      [...signLabelMap].map(([key, property]) => [key, property.value]),
-    );
-
-    const constellationsNode = new ZodiacConstellationsNode(model, SKY_WIDTH, constellationLabelStrings);
+    const constellationsNode = new ZodiacConstellationsNode(model, SKY_WIDTH, signLabelMap);
     constellationsNode.x = SKY_LEFT;
     constellationsNode.y = SKY_TOP;
     // Same origin as skyNode, so share its clip: unclipped, the zodiac stick figures
@@ -141,7 +128,7 @@ export class ZodiacScreenView extends ScreenView {
 
     const zodiacStrip = new ZodiacSunStrip(
       model.sunLongitudeRadProperty,
-      model.sunSignIndexProperty,
+      model.sunConstellationIndexProperty,
       signLabelMapForStrip,
       strings.eastDirectionStringProperty,
       strings.westDirectionStringProperty,
@@ -198,58 +185,15 @@ export class ZodiacScreenView extends ScreenView {
       ],
     });
 
-    const dayOfYearRange = new Range(0, SIMPLE_TROPICAL_YEAR);
-    const sliderProperty = new Property(model.timeMaster.solarDaysSinceVernalEquinoxProperty.value);
-
-    let syncing = false;
-    sliderProperty.lazyLink((newValue: number) => {
-      if (syncing) {
-        return;
-      }
-      syncing = true;
-      const delta = newValue - model.timeMaster.solarDaysSinceVernalEquinoxProperty.value;
-      model.timeMaster.incrementSolarTime(delta, 0);
-      syncing = false;
-    });
-    model.timeMaster.solarDaysSinceVernalEquinoxProperty.link((d) => {
-      if (syncing) {
-        return;
-      }
-      const clamped = Math.min(Math.max(d, 0), SIMPLE_TROPICAL_YEAR);
-      if (sliderProperty.value === clamped) {
-        return;
-      }
-      syncing = true;
-      sliderProperty.value = clamped;
-      syncing = false;
-    });
-
-    const dayOfYearSlider = new HSlider(sliderProperty, dayOfYearRange, {
+    const daySlider = createDayOfYearSliderProperty(model.timeMaster);
+    const dayOfYearSlider = new HSlider(daySlider.property, daySlider.range, {
       ...MOTIONS_OF_THE_SUN_SLIDER_OPTIONS,
       trackSize: { width: Math.min(controlsWidth - 8, 180), height: 4 } as never,
-      constrainValue: (v: number) => roundSymmetric(v),
+      constrainValue: daySlider.constrainValue,
       accessibleName: a11y.controls.dayOfYearSliderStringProperty,
     });
 
-    const monthNameProperties: TReadOnlyProperty<string>[] = [
-      controlStrings.months.januaryStringProperty,
-      controlStrings.months.februaryStringProperty,
-      controlStrings.months.marchStringProperty,
-      controlStrings.months.aprilStringProperty,
-      controlStrings.months.mayStringProperty,
-      controlStrings.months.juneStringProperty,
-      controlStrings.months.julyStringProperty,
-      controlStrings.months.augustStringProperty,
-      controlStrings.months.septemberStringProperty,
-      controlStrings.months.octoberStringProperty,
-      controlStrings.months.novemberStringProperty,
-      controlStrings.months.decemberStringProperty,
-    ];
-
-    const monthDayStringProperty = new DerivedProperty([model.monthDayProperty], ({ monthIndex, day }) => {
-      const monthName = monthNameProperties[monthIndex]?.value ?? MONTH_NAMES[monthIndex] ?? "";
-      return `${monthName} ${day}`;
-    });
+    const monthDayStringProperty = createDateStringProperty(model.monthDayProperty);
 
     const monthDayText = new Text(monthDayStringProperty, {
       font: new PhetFont({ size: 14, weight: "bold" }),
@@ -358,7 +302,7 @@ export class ZodiacScreenView extends ScreenView {
     });
 
     const sunSignUtterance = new Utterance();
-    model.sunSignIndexProperty.lazyLink((signIndex) => {
+    model.sunConstellationIndexProperty.lazyLink((signIndex) => {
       const signKey = SIGN_KEYS[signIndex];
       const signName = (signKey ? signLabelMap.get(signKey)?.value : undefined) ?? "";
       if (signName) {
@@ -397,7 +341,7 @@ export class ZodiacScreenView extends ScreenView {
     });
     this.addChild(resetAllButton);
 
-    this.pdomPlayAreaNode.pdomOrder = [hitTargetForPdom(this.geocentricNode)];
+    this.pdomPlayAreaNode.pdomOrder = [hitTargetForPdom(this.geocentricNode), skyNode];
     this.pdomControlAreaNode.pdomOrder = [
       viewModeRadioGroup,
       minus2hButton,

@@ -20,11 +20,12 @@
  *   lines 324–593 (drawing routines) and 638–686 (sun/twilight).
  */
 
-import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, Multilink, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { roundSymmetric } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, Color, LinearGradient, Node, Path, Rectangle, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
+import { radToDeg } from "../../common/SkyCoordinates.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
 import type { ZodiacModel } from "../model/ZodiacModel.js";
@@ -94,6 +95,13 @@ export class ZodiacSkyNode extends Node {
   public constructor(model: ZodiacModel, widthPx: number) {
     super();
 
+    // The view has no controls of its own, so describe it to screen readers in words.
+    this.accessibleParagraph = new PatternStringProperty(
+      StringManager.getInstance().getZodiacA11yStrings().skyViewDescriptionStringProperty,
+      { altitude: new DerivedProperty([model.sunAltitudeRadProperty], radToDeg) },
+      { decimalPlaces: 0 },
+    );
+
     const W = widthPx;
     const H = viewHeight(W);
     const offset = viewOffset(W);
@@ -160,12 +168,13 @@ export class ZodiacSkyNode extends Node {
     this.addChild(this.sunDisc);
 
     // ── Optional curve labels ────────────────────────────────────────────────
-    this.eclipticLabel = new Text("", {
+    const strings = StringManager.getInstance().getZodiacScreenStrings();
+    this.eclipticLabel = new Text(strings.eclipticLabelStringProperty, {
       font: new PhetFont({ size: 11, style: "italic" }),
       fill: MotionsOfTheSunColors.zodiacEclipticColorProperty,
       pickable: false,
     });
-    this.celestialEquatorLabel = new Text("", {
+    this.celestialEquatorLabel = new Text(strings.celestialEquatorLabelStringProperty, {
       font: new PhetFont({ size: 11, style: "italic" }),
       fill: MotionsOfTheSunColors.zodiacCelestialEquatorColorProperty,
       pickable: false,
@@ -436,15 +445,6 @@ export class ZodiacSkyNode extends Node {
     addLabel(strings.westStringProperty, (3 * Math.PI) / 2, 40); // west horizon, nudged down
 
     return container;
-  }
-
-  /**
-   * Set the string properties for the curve labels.
-   * Called from ZodiacScreenView after StringManager is available.
-   */
-  public setLabelStrings(eclipticStr: string, equatorStr: string): void {
-    this.eclipticLabel.string = eclipticStr;
-    this.celestialEquatorLabel.string = equatorStr;
   }
 
   /**

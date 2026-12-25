@@ -203,9 +203,28 @@ export class SunPathsModel implements TModel {
     this.dayOfYearProperty.value = wrapDay(this.dayOfYearProperty.value + hours / 24 / SIDEREAL_RATE);
   }
 
-  /** Advance by one solar hour (step-forward button). */
+  /**
+   * Step-forward button: one whole day in step-by-day mode, otherwise one solar
+   * hour (staying on the same date when Loop Day is on).
+   */
   public stepForward(): void {
-    this.dayOfYearProperty.value = wrapDay(this.dayOfYearProperty.value + 1 / 24);
+    if (this.animationModeProperty.value === "stepByDay") {
+      this.dayOfYearProperty.value = wrapDay(this.dayOfYearProperty.value + 1);
+    } else {
+      this.advanceContinuously(1 / 24);
+    }
+  }
+
+  /** Advance the time of day by `days`, honouring Loop Day. */
+  private advanceContinuously(days: number): void {
+    const day = this.dayOfYearProperty.value;
+    if (this.loopDayProperty.value) {
+      // Integer part (calendar date) stays fixed; only the fraction advances.
+      const intDay = Math.floor(day);
+      this.dayOfYearProperty.value = intDay + ((day - intDay + days) % 1);
+    } else {
+      this.dayOfYearProperty.value = wrapDay(day + days);
+    }
   }
 
   public step(dt: number): void {
@@ -229,18 +248,7 @@ export class SunPathsModel implements TModel {
     }
 
     // Continuous: time-of-day flows and the date drifts continuously.
-    const daysDelta = (dt * ANIMATION_HOURS_PER_SECOND * multiplier) / 24;
-    if (this.loopDayProperty.value) {
-      // Integer part (calendar date) stays fixed; only the fraction advances.
-      const intDay = Math.floor(this.dayOfYearProperty.value);
-      let frac = (this.dayOfYearProperty.value - intDay + daysDelta) % 1;
-      if (frac < 0) {
-        frac += 1;
-      }
-      this.dayOfYearProperty.value = intDay + frac;
-    } else {
-      this.dayOfYearProperty.value = wrapDay(this.dayOfYearProperty.value + daysDelta);
-    }
+    this.advanceContinuously((dt * ANIMATION_HOURS_PER_SECOND * multiplier) / 24);
   }
 
   public reset(): void {

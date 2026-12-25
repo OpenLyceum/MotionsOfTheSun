@@ -7,8 +7,10 @@
  *
  * Coordinate conventions (transcribed from OrbitView.as):
  *  - `angle = (solarDaysSinceVE / tropicalYear) × 2π` — orbital angle (0 at VE)
- *  - Earth center: `x = R·cos(angle − π/2)`, `y = −R·sin(angle − π/2)`
- *    (y-down screen; Earth starts below the Sun at VE when angle = 0)
+ *  - Earth center, season ticks and season labels: {@link orbitPoint} (Earth
+ *    starts below the Sun at VE and moves counterclockwise)
+ *  - The globe is seen from above the North Pole, which is its centre; the
+ *    observer stands on its rim (the equator) at the prime meridian.
  *  - Globe rotation (SceneryStack radians; Flash and SceneryStack share the
  *    y-down clockwise-positive convention, so no sign flip vs. OrbitView.as):
  *    `π − frac(solarTime)·2π − angle`
@@ -22,7 +24,7 @@
  */
 
 import { Multilink } from "scenerystack/axon";
-import { roundSymmetric, Vector2 } from "scenerystack/dot";
+import { roundSymmetric, Vector2, Vector3 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import {
   Circle,
@@ -37,6 +39,8 @@ import {
 } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { EARTH_SHORE_POLYGONS } from "../../common/EarthShoreData.js";
+import { SkyProjection } from "../../common/SkyProjection.js";
+import { addFrontHemisphereSphericalPolygon } from "../../common/view/skyGraphics.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
 import {
@@ -47,10 +51,13 @@ import {
   SIMPLE_TROPICAL_YEAR,
 } from "../../MotionsOfTheSunConstants.js";
 import type { SiderealSolarTimeModel } from "../model/SiderealSolarTimeModel.js";
+import { orbitPoint } from "./orbitGeometry.js";
 
-/** Season tick radius (outside the orbit). */
+/** Length of the season ticks, which start on the orbit and point outward. */
 const SEASON_TICK_LENGTH = 14;
-const SEASON_LABEL_OFFSET = 24;
+/** Gap from the orbit to the season labels: clears the globe and the observer standing on it. */
+const SEASON_LABEL_OFFSET = 42;
+const SEASON_LABEL_MAX_WIDTH = 80;
 
 /** Fraction of a solar day added per keyboard press (±1 solar day). */
 const KEYBOARD_SOLAR_DAY_STEP = 1;
@@ -68,30 +75,24 @@ function normalizeAngle(a: number): number {
 
 /**
  * Land outline for the orbit-view globe: the {@link EARTH_SHORE_POLYGONS}
- * coastlines orthographically projected onto the front hemisphere (viewer along
- * −X, so the prime meridian — Africa/Europe — faces forward, north up). Far-side
- * points (x < 0) break the subpath so only the visible hemisphere is drawn; the
- * caller clips the result to the globe disc.
+ * coastlines seen from above the North Pole, with the prime meridian pointing up
+ * (toward the observer figure) and east running counterclockwise. The caller
+ * clips the result to the globe disc.
  */
 function buildGlobeLandShape(radius: number): Shape {
   const land = new Shape();
+  const projection = new SkyProjection({ radius, elevation: -Math.PI / 2, azimuth: -Math.PI / 2 });
   for (const polygon of EARTH_SHORE_POLYGONS) {
-    let penDown = false;
-    for (const p of polygon) {
-      if (p.x < 0) {
-        penDown = false; // behind the globe
-        continue;
-      }
-      const px = p.y * radius;
-      const py = -p.z * radius;
-      if (penDown) {
-        land.lineTo(px, py);
-      } else {
-        land.moveTo(px, py);
-        penDown = true;
-      }
-    }
+    addFrontHemisphereSphericalPolygon(
+      projection,
+      polygon.map((p) => new Vector3(p.x, p.y, p.z)),
+      land,
+      (point) => projection.project(point),
+      projection.center,
+      radius,
+    );
   }
+  projection.dispose();
   return land;
 }
 
@@ -126,6 +127,9 @@ function createStickFigure(paint: TPaint): Node {
 }
 
 export class OrbitViewNode extends Node {
+  /** The spinning globe with its observer, at Earth's place on the orbit. */
+  public readonly earthNode: Node;
+
   public constructor(model: SiderealSolarTimeModel) {
     const a11y = StringManager.getInstance().getSiderealSolarTimeA11yStrings();
     const strings = StringManager.getInstance().getSiderealSolarTimeStrings();
@@ -152,8 +156,6 @@ export class OrbitViewNode extends Node {
     });
 
     // ── Season tick marks and labels ─────────────────────────────────────────
-    // 4 ticks at VE (0), SS (π/2), AE (π), WS (3π/2) around the orbit.
-    // angle = 0 → Earth at bottom (south) of orbit (VE).
     const seasonData = [
       { fraction: 0, labelProperty: strings.vernalEquinoxStringProperty },
       { fraction: 0.25, labelProperty: strings.summerSolsticeStringProperty },
@@ -163,26 +165,24 @@ export class OrbitViewNode extends Node {
 
     const seasonLayer = new Node();
     for (const { fraction, labelProperty } of seasonData) {
-      const angle = fraction * 2 * Math.PI - Math.PI / 2;
-      const tickInner = new Vector2(Math.cos(angle) * ORBIT_RADIUS, Math.sin(angle) * ORBIT_RADIUS);
-      const tickOuter = new Vector2(
-        Math.cos(angle) * (ORBIT_RADIUS + SEASON_TICK_LENGTH),
-        Math.sin(angle) * (ORBIT_RADIUS + SEASON_TICK_LENGTH),
-      );
+      const tickInner = orbitPoint(fraction, ORBIT_RADIUS);
+      const tickOuter = orbitPoint(fraction, ORBIT_RADIUS + SEASON_TICK_LENGTH);
       const tick = new Line(tickInner.x, tickInner.y, tickOuter.x, tickOuter.y, {
         stroke: MotionsOfTheSunColors.textColorProperty,
         lineWidth: 1,
       });
 
-      const labelCenter = new Vector2(
-        Math.cos(angle) * (ORBIT_RADIUS + SEASON_LABEL_OFFSET),
-        Math.sin(angle) * (ORBIT_RADIUS + SEASON_LABEL_OFFSET),
-      );
       const label = new Text(labelProperty, {
         font: new PhetFont({ size: CONTROL_FONT_SIZE - 1 }),
         fill: MotionsOfTheSunColors.textColorProperty,
-        center: labelCenter,
-        maxWidth: 80,
+        maxWidth: SEASON_LABEL_MAX_WIDTH,
+      });
+      // Anchor the edge facing the Sun, so a longer translation grows outward.
+      const anchor = orbitPoint(fraction, ORBIT_RADIUS + SEASON_LABEL_OFFSET);
+      const direction = orbitPoint(fraction, 1);
+      label.localBoundsProperty.link(() => {
+        label.centerX = anchor.x + (roundSymmetric(direction.x) * label.width) / 2;
+        label.centerY = anchor.y + (roundSymmetric(direction.y) * label.height) / 2;
       });
 
       seasonLayer.addChild(tick);
@@ -200,8 +200,7 @@ export class OrbitViewNode extends Node {
     });
 
     // Continents: the real NAAP coastline outlines (same data as the Sun Paths
-    // world map) projected onto the front hemisphere of the globe and clipped to
-    // its disc. They 2D-spin with the globe, reinforcing Earth's rotation.
+    // world map) seen from above the North Pole and clipped to the globe's disc. They 2D-spin with the globe, reinforcing Earth's rotation.
     const continents = new Path(buildGlobeLandShape(R), {
       fill: MotionsOfTheSunColors.earthLandColorProperty,
       pickable: false,
@@ -216,14 +215,14 @@ export class OrbitViewNode extends Node {
       pickable: false,
     });
 
-    // Noon meridian (radial line through the globe's local y-axis)
-    const meridianLine = new Line(0, -R, 0, R, {
+    // The observer's meridian: from the North Pole (globe centre) to the figure.
+    const meridianLine = new Line(0, 0, 0, -R, {
       stroke: MotionsOfTheSunColors.earthMeridianColorProperty,
       lineWidth: 2,
       pickable: false,
     });
 
-    // Stick figure standing at the "noon" meridian (top of globe in local frame),
+    // Stick figure standing at the end of the meridian (top of globe in local frame),
     // feet on the surface, body pointing radially outward. Drag it to change the
     // time of day.
     const figureNode = createStickFigure(MotionsOfTheSunColors.observerFigureColorProperty);
@@ -233,6 +232,8 @@ export class OrbitViewNode extends Node {
     const earthGroup = new Node({
       children: [earthGlobe, continents, rim, meridianLine, figureNode],
     });
+
+    this.earthNode = earthGroup;
 
     // Night-side shade: a translucent dark half-disc covering the hemisphere
     // facing away from the Sun. It follows the Earth but does NOT spin with the
@@ -266,18 +267,17 @@ export class OrbitViewNode extends Node {
         const angle = (solarDaysSinceVE / Y) * 2 * Math.PI;
 
         // Earth position (orbit center = Sun at origin, y-down screen)
-        const earthX = ORBIT_RADIUS * Math.cos(angle - Math.PI / 2);
-        const earthY = -ORBIT_RADIUS * Math.sin(angle - Math.PI / 2);
-        earthGroup.translation = new Vector2(earthX, earthY);
+        const earthPoint = orbitPoint(solarDaysSinceVE / Y, ORBIT_RADIUS);
+        earthGroup.translation = earthPoint;
 
         // Night shade follows the Earth and points away from the Sun (which is at
         // the origin). The night hemisphere is the direction from the Sun to the
-        // Earth, i.e. atan2(earthY, earthX); rotating the +x-side half by that
+        // Earth, i.e. the angle of earthPoint; rotating the +x-side half by that
         // angle aligns the shaded half with it.
-        nightShade.translation = new Vector2(earthX, earthY);
-        nightShade.rotation = Math.atan2(earthY, earthX);
+        nightShade.translation = earthPoint;
+        nightShade.rotation = earthPoint.angle;
 
-        // Globe spin: noon meridian points toward Sun at solar noon.
+        // Globe spin: the observer's meridian points toward Sun at solar noon.
         // Transcribed from OrbitView.as (setTime). Flash and SceneryStack share a
         // y-down screen and the same rotation matrix, so positive rotation is
         // clockwise in both — the Flash degrees convert straight to radians with
@@ -301,8 +301,7 @@ export class OrbitViewNode extends Node {
     earthGlobe.addInputListener(
       new DragListener({
         start: (event) => {
-          // Cancel any ongoing animation — use setSolarTime(current, 0)
-          model.timeMaster.setSolarTime(model.timeMaster.solarTimeProperty.value, 0);
+          model.timeMaster.stopAnimation();
           const localPoint = this.globalToLocalPoint(event.pointer.point);
           globeDragStartOffset = Math.atan2(localPoint.y, localPoint.x) - getEarthAngle();
         },
@@ -338,7 +337,7 @@ export class OrbitViewNode extends Node {
     figureNode.addInputListener(
       new DragListener({
         start: (event) => {
-          model.timeMaster.setSolarTime(model.timeMaster.solarTimeProperty.value, 0);
+          model.timeMaster.stopAnimation();
           const localPoint = this.globalToLocalPoint(event.pointer.point);
           const relX = localPoint.x - earthGroup.translation.x;
           const relY = localPoint.y - earthGroup.translation.y;

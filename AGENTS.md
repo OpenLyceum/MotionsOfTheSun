@@ -35,7 +35,7 @@ Three **independent** screen models — no shared root state.
 |---|---|---|
 | **Sun Paths** | `SunPathsModel` | Closed-form solar position via `SunEphemeris.getSunPosition(day)`; **0-based day-of-year** (Jan 1 00:00 UT = 0.0; default 146.5 = May 27 noon); horizon alt/az from `SkyCoordinates`; draggable Sun in time-of-day or day-of-year mode; GMST used as LST (Greenwich observer) |
 | **Sidereal & Solar Time** | `SiderealSolarTimeModel` | `TimeMaster` port: solar vs sidereal time in solar days from vernal-equinox epoch; SIMPLE (365 d) vs JULIAN (365.25 d) year modes; animated cubic ease-in-out jumps; draggable Earth on orbit view |
-| **Zodiac** | `ZodiacModel` | Default `viewMode = "earthCentered"` → `GeocentricZodiacNode` (Flash ZodiacViewer); optional `"sky"` → Lambert `ZodiacSkyNode`; adds `ZodiacSunStrip` (configurations-style starfield) though Flash lacked it; `VE_DOY_OFFSET = 78` for days-since-VE bookkeeping |
+| **Zodiac** | `ZodiacModel` | Default `viewMode = "earthCentered"` → `GeocentricZodiacNode` (Flash ZodiacViewer); optional `"sky"` → Lambert `ZodiacSkyNode`; adds `ZodiacSunStrip` (configurations-style starfield) though Flash lacked it; `VE_DOY_OFFSET = 78` for days-since-VE bookkeeping; `sunConstellationIndexProperty` uses real constellation boundaries, not 30° signs |
 
 **Shared gotchas**
 
@@ -72,6 +72,9 @@ None. This sim follows the template, the compliance audit and the skill probes w
 | `geocentricZodiacMath.test.ts`, `zodiacBandGraphics.test.ts`, `lambertProjection.test.ts` | Zodiac geometry |
 | `analemmaClosestDay.test.ts` | Analemma overlay |
 | `SkyCoordinates.test.ts`, `skyGraphics.test.ts` | Shared sky helpers |
+| `viewGeometry.test.ts` | Orbit labels, Sun visibility and dragging, strip labels |
+| `calendarText.test.ts`, `dayOfYearSlider.test.ts`, `attachDayTimeMirrors.test.ts` | Dates, readout formats, sliders |
+| `browser/pointer-input.spec.ts` | Playwright: Sun drag, map and clock clicks, language change |
 | `TimeModel.test.ts` | Play/pause elapsed time |
 | `memory-leak.test.ts` | Dispose regression |
 

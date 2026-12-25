@@ -27,4 +27,17 @@ describe("attachDayTimeMirrors", () => {
     expect(dayProperty.value).toBe(147);
     expect(timeProperty.value).toBeCloseTo(0, 6);
   });
+
+  it("wraps 24 h on December 31 to midnight on January 1", async () => {
+    const dayOfYearProperty = new NumberProperty(364.5, { range: new Range(0, 365) });
+    const dayProperty = new NumberProperty(364, { range: new Range(0, 364) });
+    const timeProperty = new NumberProperty(12, { range: new Range(0, 24) });
+    attachDayTimeMirrors(dayOfYearProperty, dayProperty, timeProperty);
+
+    timeProperty.value = 24;
+    await Promise.resolve();
+    expect(dayOfYearProperty.value).toBe(0);
+    expect(dayProperty.value).toBe(0);
+    expect(timeProperty.value).toBe(0);
+  });
 });

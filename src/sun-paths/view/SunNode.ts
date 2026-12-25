@@ -6,7 +6,8 @@
  * Position
  * ────────
  * Projected from `equatorialToHorizonVector(sunRa, sunDec, lat, lst)`. Hidden
- * when the Sun is on the far hemisphere AND underside is not shown.
+ * when the Sun is below the horizon AND underside is not shown; dimmed when it is
+ * on the hemisphere facing away from the camera.
  *
  * Drag interaction
  * ────────────────
@@ -24,19 +25,21 @@
  */
 
 import { Multilink } from "scenerystack/axon";
-import { clamp } from "scenerystack/dot";
+import { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, DragListener, KeyboardListener, Node } from "scenerystack/scenery";
-import { equatorialToHorizonVector, hourAngle, normalizeHours, radToDeg } from "../../common/SkyCoordinates.js";
+import { equatorialToHorizonVector } from "../../common/SkyCoordinates.js";
 import type { SkyProjection } from "../../common/SkyProjection.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
 import { DAY_OF_YEAR_RANGE } from "../../MotionsOfTheSunConstants.js";
 import type { SunPathsModel } from "../model/SunPathsModel.js";
 import { findClosestAnalemmaDay } from "./analemmaClosestDay.js";
+import { findHourAngleChange } from "./declinationCircleHourAngle.js";
 
 const SUN_RADIUS = 8;
 const GLOW_RADIUS = 14;
+const TOUCH_RADIUS = 22;
 const KEYBOARD_STEP_HOURS = 0.25; // 15 minutes
 
 const YEAR_SPAN = DAY_OF_YEAR_RANGE.max - DAY_OF_YEAR_RANGE.min;
@@ -67,7 +70,6 @@ export class SunNode extends Node {
     const glow = new Circle(GLOW_RADIUS, {
       fill: MotionsOfTheSunColors.sunColorProperty,
       opacity: 0.3,
-      pickable: false,
     });
 
     // Sun disc
@@ -75,10 +77,10 @@ export class SunNode extends Node {
       fill: MotionsOfTheSunColors.sunColorProperty,
       stroke: MotionsOfTheSunColors.sunRimColorProperty,
       lineWidth: 1,
-      pickable: false,
     });
 
     this.children = [glow, disc];
+    this.touchArea = Shape.circle(0, 0, TOUCH_RADIUS);
 
     // ── Position update ─────────────────────────────────────────────────────
     Multilink.multilink(
@@ -96,22 +98,23 @@ export class SunNode extends Node {
         const worldV = equatorialToHorizonVector(ra, dec, lat, lst);
         const { point, depth } = projection.projectWithDepth(worldV);
         const isFront = depth >= 0;
-        this.visible = isFront || showUnderside;
+        this.visible = worldV.z >= 0 || showUnderside;
         this.center = point;
         this.opacity = isFront ? 1 : 0.4;
       },
     );
 
     // ── Drag interaction ─────────────────────────────────────────────────────
-    let dragStartHa = 0;
+    // Where the pointer grabbed the Sun, so that it does not jump on press.
+    let grabOffset = Vector2.ZERO;
 
     this.addInputListener(
       new DragListener({
-        start: () => {
-          dragStartHa = model.hourAngleHoursProperty.value;
+        start: (event) => {
+          grabOffset = this.center.minus(this.globalToParentPoint(event.pointer.point));
         },
         drag: (event) => {
-          const parentPoint = this.globalToParentPoint(event.pointer.point);
+          const parentPoint = this.globalToParentPoint(event.pointer.point).plus(grabOffset);
 
           if (model.sunDragModeProperty.value === "dayOfYear") {
             const frac = ((model.dayOfYearProperty.value % 1) + 1) % 1;
@@ -123,34 +126,16 @@ export class SunNode extends Node {
             return;
           }
 
-          // timeOfDay: unproject → new hour angle → update fraction.
-          const v = projection.unproject(parentPoint);
-
-          const altRad = Math.asin(clamp(v.z, -1, 1));
-          const azRad = Math.atan2(v.y, v.x);
-          const altDeg = radToDeg(altRad);
-          const azDeg = radToDeg(azRad);
-
-          const lst = model.siderealTimeHoursProperty.value;
-          const lat = model.latitudeProperty.value;
-
-          const { raHours: newRa } = (() => {
-            const sinDec =
-              Math.sin((altDeg * Math.PI) / 180) * Math.sin((lat * Math.PI) / 180) +
-              Math.cos((altDeg * Math.PI) / 180) * Math.cos((lat * Math.PI) / 180) * Math.cos((azDeg * Math.PI) / 180);
-            const dec = (Math.asin(clamp(sinDec, -1, 1)) * 180) / Math.PI;
-            const cosDec = Math.cos((dec * Math.PI) / 180);
-            const sinHa = (-Math.cos((altDeg * Math.PI) / 180) * Math.sin((azDeg * Math.PI) / 180)) / (cosDec || 1e-9);
-            const cosHa =
-              (Math.sin((altDeg * Math.PI) / 180) - Math.sin((lat * Math.PI) / 180) * sinDec) /
-              (Math.cos((lat * Math.PI) / 180) * (cosDec || 1e-9));
-            const haHours = (Math.atan2(sinHa, cosHa) * 12) / Math.PI;
-            return { raHours: normalizeHours(lst - haHours) };
-          })();
-
-          const newHa = hourAngle(newRa, lst);
-          const deltaFrac = -(newHa - dragStartHa) / 24;
-          dragStartHa = newHa;
+          // timeOfDay: nearest point of the daily path → hour angle change → time.
+          // The hour angle grows by one hour per hour of clock time.
+          const deltaFrac =
+            findHourAngleChange(
+              parentPoint,
+              projection,
+              model.latitudeProperty.value,
+              model.sunDecDegProperty.value,
+              model.hourAngleHoursProperty.value,
+            ) / 24;
 
           const intDay = Math.floor(model.dayOfYearProperty.value);
           let newFrac = (model.dayOfYearProperty.value - intDay + deltaFrac) % 1;

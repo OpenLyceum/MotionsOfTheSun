@@ -25,8 +25,8 @@
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
-import { DerivedProperty, NumberProperty } from "scenerystack/axon";
-import { Dimension2, Range, roundSymmetric } from "scenerystack/dot";
+import { DerivedProperty } from "scenerystack/axon";
+import { Dimension2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton, TimeControlNode } from "scenerystack/scenery-phet";
@@ -41,6 +41,7 @@ import {
 } from "../../common/MotionsOfTheSunButtonOptions.js";
 import { MOTIONS_OF_THE_SUN_SLIDER_OPTIONS } from "../../common/MotionsOfTheSunControlOptions.js";
 import { MotionsOfTheSunPanel } from "../../common/MotionsOfTheSunPanel.js";
+import { createDayOfYearSliderProperty } from "../../common/view/createDayOfYearSliderProperty.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
 import {
@@ -57,6 +58,9 @@ import { TimeJumpPanel } from "./TimeJumpPanel.js";
 
 /** Width of the day-of-year slider track (px). */
 const DAY_OF_YEAR_SLIDER_WIDTH = 380;
+
+/** Shifts the orbit right of centre (px) so its left label clears the wider French and Spanish panels. */
+const ORBIT_X_NUDGE = 8;
 
 export type SiderealSolarTimeScreenViewOptions = ScreenViewOptions;
 
@@ -94,40 +98,11 @@ export class SiderealSolarTimeScreenView extends ScreenView {
     this.addChild(topPanels);
 
     // ── Day-of-year slider (drives solarTime, preserving time of day) ───────
-    const dayOfYearRange = new Range(0, SIMPLE_TROPICAL_YEAR);
-    const sliderProperty = new NumberProperty(model.timeMaster.solarDaysSinceVernalEquinoxProperty.value, {
-      range: dayOfYearRange,
-    });
-
-    // Bidirectional sync. Guard both directions so slider → model → slider
-    // cannot re-enter sliderProperty mid-notification (axon asserts on that).
-    let syncing = false;
-    sliderProperty.lazyLink((newValue) => {
-      if (syncing) {
-        return;
-      }
-      syncing = true;
-      const delta = newValue - model.timeMaster.solarDaysSinceVernalEquinoxProperty.value;
-      model.timeMaster.incrementSolarTime(delta, 0);
-      syncing = false;
-    });
-    model.timeMaster.solarDaysSinceVernalEquinoxProperty.link((d) => {
-      if (syncing) {
-        return;
-      }
-      const clamped = Math.min(Math.max(d, 0), SIMPLE_TROPICAL_YEAR);
-      if (sliderProperty.value === clamped) {
-        return;
-      }
-      syncing = true;
-      sliderProperty.value = clamped;
-      syncing = false;
-    });
-
-    const dayOfYearSlider = new HSlider(sliderProperty, dayOfYearRange, {
+    const daySlider = createDayOfYearSliderProperty(model.timeMaster);
+    const dayOfYearSlider = new HSlider(daySlider.property, daySlider.range, {
       ...MOTIONS_OF_THE_SUN_SLIDER_OPTIONS,
       trackSize: new Dimension2(DAY_OF_YEAR_SLIDER_WIDTH, 4),
-      constrainValue: (v) => roundSymmetric(v),
+      constrainValue: daySlider.constrainValue,
       majorTickLength: 12,
       accessibleName: a11y.controls.dayOfYearSliderStringProperty,
     });
@@ -246,13 +221,14 @@ export class SiderealSolarTimeScreenView extends ScreenView {
     // ── Orbit view (play area, right) ───────────────────────────────────────
     const orbitNode = new OrbitViewNode(model);
     const orbitAreaLeft = topPanels.right;
-    orbitNode.x = (orbitAreaLeft + this.layoutBounds.maxX) / 2;
+    orbitNode.x = (orbitAreaLeft + this.layoutBounds.maxX) / 2 + ORBIT_X_NUDGE;
     orbitNode.y = this.layoutBounds.height * 0.44;
     this.addChild(orbitNode);
 
     // ── Time control node (bottom-center) ───────────────────────────────────
     const timeControl = new TimeControlNode(model.timer.isPlayingProperty, {
       timeSpeedProperty: model.timeSpeedProperty,
+      timeSpeeds: [...model.timer.timeSpeeds],
       ...TIME_CONTROL_SPEED_RADIO_OPTIONS,
       playPauseStepButtonOptions: {
         ...FLAT_PLAY_PAUSE_STEP_BUTTON_OPTIONS,

@@ -14,15 +14,18 @@
  *   ra  = atan2(cos lat · sin lon · cos ε − sin lat · sin ε,  cos lat · cos lon)
  */
 
-import { Multilink } from "scenerystack/axon";
+import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Shape } from "scenerystack/kite";
 import { Circle, Node, Path, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
+import { BackgroundNode, PhetFont } from "scenerystack/scenery-phet";
 import { ECLIPTIC_CONSTELLATIONS, OBLIQUITY } from "../../common/ZodiacConstellationsData.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
 import MotionsOfTheSunNamespace from "../../MotionsOfTheSunNamespace.js";
 import type { ZodiacModel } from "../model/ZodiacModel.js";
 import { projectCelestial, viewOffset } from "./lambertProjection.js";
+
+/** Opaque enough for 4.5:1 text contrast over any sky brightness. */
+const LABEL_BACKING_OPACITY = 0.85;
 
 const SIN_OBL = Math.sin(OBLIQUITY);
 const COS_OBL = Math.cos(OBLIQUITY);
@@ -44,7 +47,7 @@ type ConstellationNodes = {
   readonly constellation: (typeof ECLIPTIC_CONSTELLATIONS)[number];
   readonly linePath: Path;
   readonly dots: Circle[];
-  readonly label: Text;
+  readonly label: Node;
 };
 
 export class ZodiacConstellationsNode extends Node {
@@ -57,7 +60,11 @@ export class ZodiacConstellationsNode extends Node {
   // Property-painted nodes on every redraw would leak color-Property listeners.
   private readonly constellationNodes: ConstellationNodes[];
 
-  public constructor(model: ZodiacModel, widthPx: number, labelStrings: Record<string, string>) {
+  public constructor(
+    model: ZodiacModel,
+    widthPx: number,
+    labelStringProperties: ReadonlyMap<string, TReadOnlyProperty<string>>,
+  ) {
     super({ pickable: false });
 
     this.widthPx = widthPx;
@@ -76,10 +83,21 @@ export class ZodiacConstellationsNode extends Node {
       const dots = constellation.eclipticStars.map(
         () => new Circle(2, { fill: MotionsOfTheSunColors.constellationLineColorProperty }),
       );
-      const label = new Text(labelStrings[constellation.name] ?? constellation.name, {
-        font: new PhetFont({ size: 10, style: "italic" }),
-        fill: MotionsOfTheSunColors.constellationLabelColorProperty,
-      });
+      // The sky behind the label runs from black to pale blue in both color profiles,
+      // so the label carries its own backing to stay readable day and night.
+      const label = new BackgroundNode(
+        new Text(labelStringProperties.get(constellation.name) ?? constellation.name, {
+          font: new PhetFont({ size: 10, style: "italic" }),
+          fill: MotionsOfTheSunColors.constellationLabelColorProperty,
+        }),
+        {
+          rectangleOptions: {
+            fill: MotionsOfTheSunColors.backgroundColorProperty,
+            opacity: LABEL_BACKING_OPACITY,
+            cornerRadius: 3,
+          },
+        },
+      );
       lineContainer.addChild(linePath);
       dotContainer.children = [...dotContainer.children, ...dots];
       this.labelContainer.addChild(label);
@@ -94,6 +112,13 @@ export class ZodiacConstellationsNode extends Node {
     Multilink.lazyMultilink([model.siderealTimeRadProperty], (lst) => {
       this._redraw(lst);
     });
+
+    // Re-center the labels when the locale changes their widths
+    for (const { label } of this.constellationNodes) {
+      label.localBoundsProperty.lazyLink(() => {
+        this._redraw(model.siderealTimeRadProperty.value);
+      });
+    }
 
     // Bind label visibility
     model.constellationLabelsVisibleProperty.link((v) => {

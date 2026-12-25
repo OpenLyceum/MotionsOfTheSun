@@ -15,6 +15,7 @@ import { DerivedProperty, PatternStringProperty } from "scenerystack/axon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { SunPathsModel } from "../model/SunPathsModel.js";
+import { roundAzimuthDeg } from "./sunReadoutFormatters.js";
 
 export class SunPathsScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: SunPathsModel) {
@@ -29,7 +30,7 @@ export class SunPathsScreenSummaryContent extends ScreenSummaryContent {
         day: dayProperty,
         latitude: model.latitudeProperty,
         altitude: model.sunAltDegProperty,
-        azimuth: model.sunAzDegProperty,
+        azimuth: new DerivedProperty([model.sunAzDegProperty], roundAzimuthDeg),
       },
       {
         decimalPlaces: {

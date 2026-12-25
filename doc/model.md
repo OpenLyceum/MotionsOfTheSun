@@ -30,8 +30,8 @@ May 27 noon shifts RA/dec by ~0.07 h / ~0.16° versus Flash. This port feeds the
 **0-based** argument the coefficients were written for.
 
 **Vernal Equinox offset:** with 0-based DOY the VE falls near DOY 78–79 (~March 20).
-The Zodiac screen uses `VE_DOY_OFFSET = 78` (days-since-VE bookkeeping; independent
-of Sun Paths ephemeris input).
+The Zodiac screen uses `VE_DOY_OFFSET = 78` (March 20; days-since-VE bookkeeping,
+independent of Sun Paths ephemeris input). The equinox itself is noon that day, DOY 78.5.
 
 **TimeMaster epoch:** `SOLAR_TIME_AT_EPOCH = 0.5` means "solarTime = 0.5" represents solar noon on the vernal equinox (March 20). All TimeMaster time values are measured in **solar days** from that epoch.
 
@@ -157,7 +157,8 @@ solar = start + (target − start) · easeInOutCubic(elapsed / duration)
 easeInOutCubic(u) = u < 0.5 ? 4u³ : 1 − (−2u + 2)³/2
 ```
 
-Completes exactly at `target` when `elapsed ≥ duration`. A new `setSolarTime` call while animating retargets from the current displayed value (smooth interrupt). `reset()` cancels any in-progress animation.
+Completes exactly at `target` when `elapsed ≥ duration`. A new `setSolarTime` call while animating retargets from the current displayed value (smooth interrupt). The `increment…` methods add to the pending
+target, so quick repeat presses stack; `stopAnimation()` drops the target. `reset()` cancels any in-progress animation.
 
 ### Forward-only jump helper: `getNextTimeWithFraction`
 
@@ -179,8 +180,6 @@ Two view modes share `ZodiacModel` time / Sun longitude:
    rotational axis (`zodiac016`). Math in `geocentricZodiacMath.ts` (Flash DOY Jan 1 = 0):
 
 ```
-earthAz_deg = −360/365 × (doy + 10.8)
-λ_rad       = (−earthAz − 90°) → [0, 2π)     # VE ≈ 0°, WS ≈ 270°
 globeSpin   = (doy × SIDEREAL_RATE) mod 1 × 2π
 ```
 
@@ -237,15 +236,17 @@ twilightIntensity = clamp((7° + alt_deg) / 7°, 0, 1)
 ### Zodiac month-day calculation
 
 ```
-doy = ((solarDaysSinceVE − 0.5 + 78) mod 365 + 365) mod 365
+doy = ((solarDaysSinceVE + 0.5 + 78) mod 365 + 365) mod 365
 ```
 
 Find month index i where `MONTH_START_DOY[i] ≤ doy < MONTH_START_DOY[i+1]`.  
 Day within month: `day = floor(doy − MONTH_START_DOY[i]) + 1`.
 
-The `−0.5` adjusts for `solarDaysSinceVE` counting from noon (epoch = 0.5 solar days), and `+78` shifts from VE (DOY ~79) to Jan 1 (DOY 1).
+The `+0.5` is there because `solarDaysSinceVE` counts from noon, half a day into March 20, and `+78` is the
+0-based DOY of March 20. The date therefore changes at midnight. (Flash subtracted the 0.5, which put the
+equinox on March 19.)
 
-### Sun ecliptic longitude (shared model / Lambert)
+### Sun ecliptic longitude (all Zodiac views)
 
 ```
 λ = (solarDaysSinceVE / tropicalYear) · 2π
@@ -253,11 +254,23 @@ sunDecRad = asin(sin λ · sin ε)          (ε = 23.44° = obliquity)
 sunRaRad  = atan2(sin λ · cos ε, cos λ)
 ```
 
-Zodiac sign index: `floor(λ_normalized / (2π/12))` where λ_normalized ∈ [0, 2π).
+The geocentric sphere, the zodiac strip and the Lambert sky all use this one `sunLongitudeRadProperty`.
 
-**Geocentric view** always uses Flash calendar DOY: TimeMaster → calendar day-of-year →
-`geocentricSunLongitudeRad(doy)` in `GeocentricZodiacNode`. The **ZodiacSunStrip** and optional
-**Lambert sky** mode use the shared `sunLongitudeRadProperty` from TimeMaster above.
+**Constellation behind the Sun.** The highlight, the summary and the announcements name the constellation on
+the sky, looked up from the ecliptic longitudes where the Sun crosses the IAU boundaries (J2000):
+
+| Constellation | Starts at λ | Constellation | Starts at λ |
+|---|---|---|---|
+| Aries | 28.7° | Libra | 217.8° |
+| Taurus | 53.4° | Scorpius | 241.0° |
+| Gemini | 90.1° | Sagittarius | 266.2° |
+| Cancer | 118.0° | Capricornus | 299.7° |
+| Leo | 138.0° | Aquarius | 327.5° |
+| Virgo | 173.9° | Pisces | 351.6° |
+
+These are not the equal 30° astrological signs, which precession has moved by about one constellation. The Sun
+also crosses Ophiuchus (247.6°–266.2°); the sim shows the twelve traditional figures and counts that stretch as
+Scorpius.
 
 ---
 

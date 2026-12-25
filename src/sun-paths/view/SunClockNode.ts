@@ -15,7 +15,15 @@
 
 import { type NumberProperty, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Shape } from "scenerystack/kite";
-import { DragListener, KeyboardListener, Node, Path, Text, type TPaint } from "scenerystack/scenery";
+import {
+  DragListener,
+  KeyboardListener,
+  Node,
+  Path,
+  type PressListenerEvent,
+  Text,
+  type TPaint,
+} from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { ClockNode } from "../../common/view/ClockNode.js";
 import {
@@ -229,20 +237,17 @@ export class SunClockNode extends ClockNode {
       minuteHand.setFromDayFraction(frac);
     });
 
-    // Dragging the face (not a hand) snaps time from the pointer direction.
-    this.addInputListener(
-      new DragListener({
-        drag: (event) => {
-          const local = this.globalToLocalPoint(event.pointer.point);
-          const hours = (pointerToClockRadians(local.x, local.y) / (2 * Math.PI)) * HOURS_ON_DIAL;
-          const intDay = Math.floor(options.dayOfYearProperty.value);
-          const next = wrapDay(intDay + hours / 24);
-          if (Math.abs(options.dayOfYearProperty.value - next) > 1e-6) {
-            options.dayOfYearProperty.value = next;
-          }
-        },
-      }),
-    );
+    // Pressing or dragging the face (not a hand) snaps time from the pointer direction.
+    const setTimeFromPointer = (event: PressListenerEvent): void => {
+      const local = this.globalToLocalPoint(event.pointer.point);
+      const hours = (pointerToClockRadians(local.x, local.y) / (2 * Math.PI)) * HOURS_ON_DIAL;
+      const intDay = Math.floor(options.dayOfYearProperty.value);
+      const next = wrapDay(intDay + hours / 24);
+      if (Math.abs(options.dayOfYearProperty.value - next) > 1e-6) {
+        options.dayOfYearProperty.value = next;
+      }
+    };
+    this.addInputListener(new DragListener({ start: setTimeFromPointer, drag: setTimeFromPointer }));
 
     // Arrow keys on the clock root nudge by 15 minutes.
     this.addInputListener(

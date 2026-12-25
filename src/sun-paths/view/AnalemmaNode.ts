@@ -15,7 +15,7 @@
  *
  * The closed loop is drawn as a single faded polyline (not split front/back) to
  * keep it readable. Redraws whenever [dayOfYear, latitude, viewMatrix] change.
- * Visible only when `showAnalemmaProperty` is true.
+ * Visible, and only computed, when `showAnalemmaProperty` is true.
  */
 
 import { Multilink } from "scenerystack/axon";
@@ -52,8 +52,12 @@ export class AnalemmaNode extends Node {
     this.children = [backPath, frontPath];
 
     Multilink.multilink(
-      [projection.viewMatrixProperty, model.dayOfYearProperty, model.latitudeProperty],
-      (_m, dayOfYear, lat) => {
+      [projection.viewMatrixProperty, model.dayOfYearProperty, model.latitudeProperty, model.showAnalemmaProperty],
+      (_m, dayOfYear, lat, visible) => {
+        this.visible = visible;
+        if (!visible) {
+          return; // 365 samples per redraw: skip them while hidden
+        }
         const T = (dayOfYear % 1) * 24; // mean clock time in hours
         const front = new Shape();
         const back = new Shape();
@@ -78,9 +82,5 @@ export class AnalemmaNode extends Node {
         backPath.shape = back;
       },
     );
-
-    model.showAnalemmaProperty.link((visible) => {
-      this.visible = visible;
-    });
   }
 }

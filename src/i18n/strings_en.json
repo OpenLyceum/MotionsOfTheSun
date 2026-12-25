@@ -60,7 +60,8 @@
     "eastAbbreviation": "E",
     "southAbbreviation": "S",
     "westAbbreviation": "W",
-    "clockHourPattern": "{{hour}} {{ampm}}"
+    "clockHourPattern": "{{hour}} {{ampm}}",
+    "datePattern": "{{month}} {{day}}"
   },
   "keyboardHelp": {
     "sky": "Sky",
@@ -77,7 +78,12 @@
     "orbitEarth": "Move Earth in orbit",
     "orbitEarthDescription": "Arrow keys advance or rewind one solar day. Shift plus arrows advance or rewind one sidereal day.",
     "analogClockHands": "Analog clock hands",
-    "analogClockHandsDescription": "Arrow keys nudge the focused clock hand by five minutes."
+    "analogClockHandsDescription": "Arrow keys nudge the focused clock hand by five minutes.",
+    "celestialSphere": "Celestial sphere",
+    "rotateSphere": "Rotate the sphere",
+    "rotateSphereDescription": "Arrow keys rotate the celestial sphere. Drag with the mouse for the same free rotation.",
+    "rotateAboutPoles": "Rotate about the poles",
+    "rotateAboutPolesDescription": "Alt plus arrow keys spins the sphere about its polar axis only. Matches Alt-drag."
   },
   "siderealSolarTime": {
     "solarTimeLabel": "Solar Time",
@@ -179,7 +185,7 @@
     "sunPaths": {
       "screenSummary": {
         "playArea": "The play area shows a horizon diagram with the Sun's daily path across the sky for a chosen latitude and date.",
-        "controlArea": "The control area has a Reset All button that returns the screen to its starting state.",
+        "controlArea": "The control area has controls for latitude, day of year and time of day, animation settings, display options, readouts of the Sun's position, play and pause controls, and a Reset All button.",
         "interactionHint": "Explore the screen by interacting with its controls."
       },
       "currentDetails": "It is day {{day}} of the year at latitude {{latitude}} degrees. The Sun is at altitude {{altitude}} degrees, azimuth {{azimuth}} degrees.",
@@ -197,7 +203,7 @@
         "worldMap": "World map latitude picker",
         "worldMapHelp": "Drag up or down on the map to set the observer latitude. Arrow keys change latitude by one degree.",
         "clock": "Time of day clock",
-        "clockHelp": "A 24-hour clock with hour and minute hands. Drag a hand to set the time of day. Arrow keys change the time by five minutes. Crossing midnight advances or rewinds the date.",
+        "clockHelp": "A 24-hour clock with hour and minute hands. Drag a hand, or press the clock face, to set the time of day. Arrow keys change the time by five minutes on a hand and by fifteen minutes on the clock face. Crossing midnight advances or rewinds the date.",
         "hourHand": "Hour hand",
         "minuteHand": "Minute hand",
         "animationMode": "Animation mode radio buttons",
@@ -214,7 +220,7 @@
     "siderealSolarTime": {
       "screenSummary": {
         "playArea": "The play area shows Earth rotating and orbiting the Sun, comparing the sidereal day with the solar day.",
-        "controlArea": "The control area has a Reset All button that returns the screen to its starting state.",
+        "controlArea": "The control area has year length options, a day of year slider, buttons that jump by solar or sidereal days or to a time of day or season, play and pause controls, and a Reset All button.",
         "interactionHint": "Explore the screen by interacting with its controls."
       },
       "currentDetails": "Earth is {{solarDays}} solar days ({{siderealDays}} sidereal days) past the vernal equinox; solar time is {{solarClock}}.",
@@ -241,13 +247,17 @@
     "zodiac": {
       "screenSummary": {
         "playArea": "The play area shows a geocentric celestial sphere with Earth at the center, the Sun on the ecliptic, and the zodiac constellations. Drag to rotate the view; use the day-of-year slider to move through the year.",
-        "controlArea": "The control area has a Reset All button that returns the screen to its starting state.",
+        "playAreaSky": "The play area shows the sky seen by an observer at latitude 41 degrees north looking south, with the Sun, the ecliptic, the celestial equator and the zodiac constellations. Use the day-of-year slider to move through the year.",
+        "controlArea": "The control area has view mode options, buttons that jump by hours or months, a day of year slider, label options, play and pause controls, and a Reset All button.",
         "interactionHint": "Explore the screen by interacting with its controls."
       },
-      "currentDetails": "The Sun is in {{sign}} on {{month}} {{day}}. It is {{clockTime}} local solar time.",
+      "currentDetails": "The Sun is in {{sign}} on {{date}}. It is {{clockTime}} local solar time.",
+      "skyViewDescription": "Sky view looking south from latitude 41 degrees north. The Sun's altitude is {{altitude}} degrees.",
       "controls": {
         "dayOfYearSlider": "Day of year slider",
         "viewMode": "View mode",
+        "celestialSphere": "Celestial sphere",
+        "celestialSphereHelp": "Arrow keys rotate the view; Alt plus arrows rotate it about the polar axis.",
         "timeControl": "Play and pause controls"
       },
       "responses": {

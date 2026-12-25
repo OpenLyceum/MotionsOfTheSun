@@ -157,4 +157,22 @@ describe("SunPathsModel", () => {
     model.reset();
     expect(model.sunDragModeProperty.value).toBe("timeOfDay");
   });
+
+  it("the step button advances one hour, one day in Step by Day mode", () => {
+    const model = new SunPathsModel();
+    model.stepForward();
+    expect(model.dayOfYearProperty.value).toBeCloseTo(DEFAULT_DAY_OF_YEAR + 1 / 24, 10);
+    model.reset();
+    model.animationModeProperty.value = "stepByDay";
+    model.stepForward();
+    expect(model.dayOfYearProperty.value).toBeCloseTo(DEFAULT_DAY_OF_YEAR + 1, 10);
+  });
+
+  it("the step button stays on the same date when Loop Day is on", () => {
+    const model = new SunPathsModel();
+    model.loopDayProperty.value = true;
+    model.dayOfYearProperty.value = 146 + 23.5 / 24;
+    model.stepForward();
+    expect(model.dayOfYearProperty.value).toBeCloseTo(146 + 0.5 / 24, 10);
+  });
 });

@@ -74,7 +74,7 @@ export const OBLIQUITY_DEG = 23.44;
 /** cot(obliquity) = cos(23.44°)/sin(23.44°); used in the solar RA/dec formulas. */
 export const COT_OBLIQUITY = 2.30644456403329;
 
-/** Sidereal days per solar day (= 366.25/365.25 ≈ 1.0027379…); from TimeMaster. */
+/** Sidereal days per solar day in the sim's 365-day year (= 366/365 ≈ 1.0027397). */
 export const SIDEREAL_RATE = 1.0027397260274;
 
 /** GMST epoch offset (days): GMST at J2000.0 epoch / 2π, fractional sidereal day. */
@@ -163,7 +163,7 @@ export const ZODIAC_STRIP_HEIGHT = 70;
  */
 export const MONTH_START_DOY = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365] as const;
 
-/** Day-of-year offset of the vernal equinox (≈ March 20 = DOY 79; Flash uses 78). */
+/** 0-based day-of-year of the vernal equinox's date, March 20. */
 export const VE_DOY_OFFSET = 78;
 
 // ── Sidereal & Solar Time (screen 2) layout ────────────────────────────────────
@@ -195,11 +195,11 @@ export const SUN_CLOCK_RADIUS = 58;
 /** Orbit radius (px) of the Earth-centered zodiac diagram (Phase 8). */
 const EARTH_CENTERED_ORBIT_RADIUS = 130;
 
-/** Playback speeds → real-seconds multiplier: SLOW = 0.25×, NORMAL = 1×, FAST = 4×. */
+/** Playback speeds, in display order → real-seconds multiplier. */
 export const TIME_SPEED_MULTIPLIERS: ReadonlyMap<TimeSpeed, number> = new Map([
+  [TimeSpeed.FAST, 4],
   [TimeSpeed.NORMAL, 1],
   [TimeSpeed.SLOW, 0.25],
-  [TimeSpeed.FAST, 4],
 ]);
 
 MotionsOfTheSunNamespace.register("MotionsOfTheSunConstants", {

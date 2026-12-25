@@ -12,7 +12,6 @@
  */
 
 import { DerivedProperty } from "scenerystack/axon";
-import { roundSymmetric, toFixed } from "scenerystack/dot";
 import { GridBox, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { MotionsOfTheSunPanel } from "../../common/MotionsOfTheSunPanel.js";
@@ -20,43 +19,14 @@ import { StringManager } from "../../i18n/StringManager.js";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
 import { CONTROL_FONT_SIZE, PANEL_CONTENT_SPACING, PANEL_TITLE_FONT_SIZE } from "../../MotionsOfTheSunConstants.js";
 import type { SunPathsModel } from "../model/SunPathsModel.js";
-
-// ── Formatters ─────────────────────────────────────────────────────────────────
-
-const formatDeg = (deg: number, decimals = 1): string => {
-  const sign = deg < 0 ? "−" : "";
-  return `${sign}${toFixed(Math.abs(deg), decimals)}°`;
-};
-
-const formatRa = (hours: number): string => {
-  const normalized = ((hours % 24) + 24) % 24;
-  const h = Math.floor(normalized);
-  const m = Math.floor((normalized - h) * 60);
-  return `${h}h ${m.toString().padStart(2, "0")}m`;
-};
-
-const formatHoursMinutesSigned = (hours: number): string => {
-  const sign = hours < 0 ? "−" : "+";
-  const absH = Math.abs(hours);
-  const h = Math.floor(absH);
-  const m = Math.floor((absH - h) * 60);
-  return `${sign}${h}h ${m.toString().padStart(2, "0")}m`;
-};
-
-const formatSiderealTime = (hours: number): string => {
-  const normalized = ((hours % 24) + 24) % 24;
-  const h = Math.floor(normalized);
-  const m = Math.floor((normalized - h) * 60);
-  return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}`;
-};
-
-const formatEoT = (minutes: number): string => {
-  const sign = minutes < 0 ? "−" : "+";
-  const abs = Math.abs(minutes);
-  const m = Math.floor(abs);
-  const s = roundSymmetric((abs - m) * 60);
-  return `${sign}${m}:${s.toString().padStart(2, "0")}`;
-};
+import {
+  formatAzimuth,
+  formatDeg,
+  formatEoT,
+  formatHoursMinutesSigned,
+  formatRa,
+  formatSiderealTime,
+} from "./sunReadoutFormatters.js";
 
 // ── Panel ──────────────────────────────────────────────────────────────────────
 
@@ -86,7 +56,7 @@ export class SunReadoutPanel extends MotionsOfTheSunPanel {
     ];
 
     const altValueProperty = new DerivedProperty([model.sunAltDegProperty], (alt) => formatDeg(alt));
-    const azValueProperty = new DerivedProperty([model.sunAzDegProperty], (az) => `${toFixed(az, 1)}°`);
+    const azValueProperty = new DerivedProperty([model.sunAzDegProperty], (az) => formatAzimuth(az));
     const raValueProperty = new DerivedProperty([model.sunRaHoursProperty], (ra) => formatRa(ra));
     const decValueProperty = new DerivedProperty([model.sunDecDegProperty], (dec) => formatDeg(dec));
     const haValueProperty = new DerivedProperty([model.hourAngleHoursProperty], (ha) => formatHoursMinutesSigned(ha));

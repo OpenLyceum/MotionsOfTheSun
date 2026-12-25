@@ -16,7 +16,15 @@
 import type { NumberProperty, TReadOnlyProperty } from "scenerystack/axon";
 import { roundSymmetric } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { DragListener, KeyboardListener, Line, Node, Path, Rectangle } from "scenerystack/scenery";
+import {
+  DragListener,
+  KeyboardListener,
+  Line,
+  Node,
+  Path,
+  type PressListenerEvent,
+  Rectangle,
+} from "scenerystack/scenery";
 import MotionsOfTheSunColors from "../../MotionsOfTheSunColors.js";
 import { LATITUDE_RANGE, WORLD_MAP_HEIGHT, WORLD_MAP_WIDTH } from "../../MotionsOfTheSunConstants.js";
 import { EARTH_SHORE_POLYGONS, type EarthShorePoint } from "../EarthShoreData.js";
@@ -142,14 +150,11 @@ export class WorldMapNode extends Node {
       }
     };
 
-    // Dragging anywhere on the map moves the marker to the pointer's latitude.
-    this.addInputListener(
-      new DragListener({
-        drag: (event) => {
-          setLatitudeFromLocalY(this.globalToLocalPoint(event.pointer.point).y);
-        },
-      }),
-    );
+    // Pressing or dragging anywhere on the map moves the marker to the pointer's latitude.
+    const setLatitudeFromPointer = (event: PressListenerEvent): void => {
+      setLatitudeFromLocalY(this.globalToLocalPoint(event.pointer.point).y);
+    };
+    this.addInputListener(new DragListener({ start: setLatitudeFromPointer, drag: setLatitudeFromPointer }));
 
     this.addInputListener(
       new KeyboardListener({

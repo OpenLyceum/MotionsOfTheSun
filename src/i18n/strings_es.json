@@ -29,18 +29,18 @@
     "hourCircleZero": "0ʰ",
     "nadir": "Nadir",
     "months": {
-      "january": "Enero",
-      "february": "Febrero",
-      "march": "Marzo",
-      "april": "Abril",
-      "may": "Mayo",
-      "june": "Junio",
-      "july": "Julio",
-      "august": "Agosto",
-      "september": "Septiembre",
-      "october": "Octubre",
-      "november": "Noviembre",
-      "december": "Diciembre"
+      "january": "enero",
+      "february": "febrero",
+      "march": "marzo",
+      "april": "abril",
+      "may": "mayo",
+      "june": "junio",
+      "july": "julio",
+      "august": "agosto",
+      "september": "septiembre",
+      "october": "octubre",
+      "november": "noviembre",
+      "december": "diciembre"
     },
     "monthsShort": {
       "january": "Ene",
@@ -60,7 +60,8 @@
     "eastAbbreviation": "E",
     "southAbbreviation": "S",
     "westAbbreviation": "O",
-    "clockHourPattern": "{{hour}} {{ampm}}"
+    "clockHourPattern": "{{hour}} {{ampm}}",
+    "datePattern": "{{day}} de {{month}}"
   },
   "keyboardHelp": {
     "sky": "Cielo",
@@ -68,16 +69,21 @@
     "rotateSkyDescription": "Las flechas rotan la cámara. Arrastre con el ratón para la misma rotación libre.",
     "rotateAboutZenith": "Rotar alrededor del cenit",
     "rotateAboutZenithDescription": "Alt más las flechas giran la vista solo alrededor del eje vertical. Coincide con Alt-arrastrar.",
-    "advanceSiderealTime": "Avanzar el tiempo sidéreo",
-    "advanceSiderealTimeDescription": "Ctrl más flecha izquierda o derecha avanza o retrocede el tiempo sidéreo. Coincide con Ctrl-arrastrar.",
+    "advanceSiderealTime": "Avanzar el tiempo sideral",
+    "advanceSiderealTimeDescription": "Ctrl más flecha izquierda o derecha avanza o retrocede el tiempo sideral. Coincide con Ctrl-arrastrar.",
     "skyView": "Vista del cielo",
-    "skyViewHelp": "Las flechas rotan la cámara. Alt más flechas rotan alrededor del cenit. Ctrl más izquierda o derecha avanza el tiempo sidéreo.",
+    "skyViewHelp": "Las flechas rotan la cámara. Alt más flechas rotan alrededor del cenit. Ctrl más izquierda o derecha avanza el tiempo sideral.",
     "moveSun": "Mover el Sol",
     "moveSunDescription": "Las flechas izquierda y derecha mueven el Sol a lo largo de su trayectoria diaria en pasos de 15 minutos.",
     "orbitEarth": "Mover la Tierra en órbita",
     "orbitEarthDescription": "Las flechas avanzan o retroceden un día solar. Mayús más flechas avanzan o retroceden un día sideral.",
     "analogClockHands": "Manecillas del reloj analógico",
-    "analogClockHandsDescription": "Las flechas ajustan la manecilla enfocada en cinco minutos."
+    "analogClockHandsDescription": "Las flechas ajustan la manecilla enfocada en cinco minutos.",
+    "celestialSphere": "Esfera celeste",
+    "rotateSphere": "Rotar la esfera",
+    "rotateSphereDescription": "Las flechas rotan la esfera celeste. Arrastre con el ratón para la misma rotación libre.",
+    "rotateAboutPoles": "Rotar alrededor de los polos",
+    "rotateAboutPolesDescription": "Alt más las flechas giran la esfera solo alrededor del eje polar. Coincide con Alt-arrastrar."
   },
   "siderealSolarTime": {
     "solarTimeLabel": "Tiempo Solar",
@@ -112,8 +118,8 @@
     "dayOfYear": "Día del Año",
     "am": "AM",
     "pm": "PM",
-    "solarAnalogClock": "Reloj Solar",
-    "siderealAnalogClock": "Reloj Sideral",
+    "solarAnalogClock": "Reloj de Tiempo Solar",
+    "siderealAnalogClock": "Reloj de Tiempo Sideral",
     "yearMode": "Duración del año",
     "simpleYear": "Año simple (365 días)",
     "julianYear": "Año juliano (365,25 días)"
@@ -179,7 +185,7 @@
     "sunPaths": {
       "screenSummary": {
         "playArea": "El área de juego muestra un diagrama del horizonte con la trayectoria diaria del Sol por el cielo para una latitud y fecha elegidas.",
-        "controlArea": "El área de control tiene un botón Restablecer todo que devuelve la pantalla a su estado inicial.",
+        "controlArea": "El área de control tiene controles de latitud, día del año y hora del día, ajustes de animación, opciones de visualización, los valores de la posición del Sol, controles de reproducción y pausa y un botón Restablecer todo.",
         "interactionHint": "Explora la pantalla interactuando con sus controles."
       },
       "currentDetails": "Es el día {{day}} del año a la latitud {{latitude}} grados. El Sol está a una altitud de {{altitude}} grados, acimut {{azimuth}} grados.",
@@ -196,7 +202,7 @@
         "worldMap": "Mapa mundial selector de latitud",
         "worldMapHelp": "Arrastra hacia arriba o abajo en el mapa para fijar la latitud del observador. Las flechas cambian la latitud en un grado.",
         "clock": "Reloj de la hora del día",
-        "clockHelp": "Un reloj de 24 horas con manecillas de hora y minutos. Arrastre una manecilla para fijar la hora. Las flechas cambian la hora cinco minutos.",
+        "clockHelp": "Un reloj de 24 horas con manecillas de hora y minutos. Arrastre una manecilla, o pulse la esfera del reloj, para fijar la hora. Las flechas cambian la hora cinco minutos en una manecilla y quince minutos en la esfera. Cruzar la medianoche avanza o retrocede la fecha.",
         "hourHand": "Manecilla de las horas",
         "minuteHand": "Minutero",
         "animationMode": "Botones de opción del modo de animación",
@@ -214,7 +220,7 @@
     "siderealSolarTime": {
       "screenSummary": {
         "playArea": "El área de juego muestra la Tierra rotando y orbitando el Sol, comparando el día sideral con el día solar.",
-        "controlArea": "El área de control tiene un botón Restablecer todo que devuelve la pantalla a su estado inicial.",
+        "controlArea": "El área de control tiene opciones de duración del año, un control deslizante de día del año, botones para avanzar o retroceder días solares o siderales o para ir a una hora o estación, controles de reproducción y pausa y un botón Restablecer todo.",
         "interactionHint": "Explora la pantalla interactuando con sus controles."
       },
       "currentDetails": "La Tierra está {{solarDays}} días solares ({{siderealDays}} días siderales) después del equinoccio vernal; el tiempo solar es {{solarClock}}.",
@@ -241,13 +247,17 @@
     "zodiac": {
       "screenSummary": {
         "playArea": "El área de juego muestra una esfera celeste geocéntrica con la Tierra en el centro, el Sol en la eclíptica y las constelaciones del zodíaco. Arrastre para rotar la vista; use el deslizador del día del año para recorrer el año.",
-        "controlArea": "El área de control tiene un botón Restablecer todo que devuelve la pantalla a su estado inicial.",
+        "playAreaSky": "El área de juego muestra el cielo visto por un observador a 41 grados de latitud norte mirando al sur, con el Sol, la eclíptica, el ecuador celeste y las constelaciones del zodíaco. Use el control deslizante del día del año para recorrer el año.",
+        "controlArea": "El área de control tiene opciones de modo de vista, botones para avanzar o retroceder horas o un mes, un control deslizante de día del año, opciones de etiquetas, controles de reproducción y pausa y un botón Restablecer todo.",
         "interactionHint": "Explora la pantalla interactuando con sus controles."
       },
-      "currentDetails": "El Sol está en {{sign}} el {{month}} {{day}}. Son las {{clockTime}} hora solar local.",
+      "currentDetails": "El Sol está en {{sign}} el {{date}}. Son las {{clockTime}} hora solar local.",
+      "skyViewDescription": "Vista del cielo hacia el sur desde 41 grados de latitud norte. La altitud del Sol es de {{altitude}} grados.",
       "controls": {
         "dayOfYearSlider": "Control deslizante de día del año",
         "viewMode": "Modo de vista",
+        "celestialSphere": "Esfera celeste",
+        "celestialSphereHelp": "Las flechas rotan la vista; Alt más flechas la rotan alrededor del eje polar.",
         "timeControl": "Controles de reproducción y pausa"
       },
       "responses": {

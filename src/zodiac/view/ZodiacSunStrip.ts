@@ -13,6 +13,7 @@
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { Multilink } from "scenerystack/axon";
+import { clamp } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, Node, Path, Rectangle, Text } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
@@ -39,7 +40,7 @@ function lonToX(lon: number): number {
 export class ZodiacSunStrip extends Node {
   public constructor(
     sunLongitudeRadProperty: TReadOnlyProperty<number>,
-    sunSignIndexProperty: TReadOnlyProperty<number>,
+    sunConstellationIndexProperty: TReadOnlyProperty<number>,
     signLabelProperties: ReadonlyMap<string, TReadOnlyProperty<string>>,
     eastStringProperty: TReadOnlyProperty<string>,
     westStringProperty: TReadOnlyProperty<string>,
@@ -151,41 +152,55 @@ export class ZodiacSunStrip extends Node {
 
       const signKey = SIGN_KEYS[signIndex] ?? "aries";
       const activeName = constellationNameForSign(signKey);
-      const { lines, stars, centerX } = buildConstellationShapes(activeName);
+      const { lines, stars } = buildConstellationShapes(activeName);
       activeLines.shape = lines;
       activeStars.shape = stars;
 
       const labelProp = signLabelProperties.get(signKey);
       activeNameText.string = labelProp?.value ?? signKey;
-      activeNameText.centerX = centerX ?? x;
+      activeNameText.centerX = constellationCenterX(activeName) ?? x;
+      // Keep the name over the strip when its constellation is near an end.
+      activeNameText.left = clamp(activeNameText.left, 0, W - activeNameText.width);
       activeNameText.bottom = -2;
     };
 
-    Multilink.multilink([sunLongitudeRadProperty, sunSignIndexProperty], updateSunAndActive);
+    Multilink.multilink([sunLongitudeRadProperty, sunConstellationIndexProperty], updateSunAndActive);
 
     // Keep the active name localized when the locale changes.
     for (const prop of signLabelProperties.values()) {
       prop.lazyLink(() => {
-        updateSunAndActive(sunLongitudeRadProperty.value, sunSignIndexProperty.value);
+        updateSunAndActive(sunLongitudeRadProperty.value, sunConstellationIndexProperty.value);
       });
     }
   }
 }
 
 /**
+ * Strip x of the middle of a constellation: the circular mean of its star
+ * longitudes, since Pisces wraps around both ends of the strip.
+ * @internal Exported for unit tests; not part of the application API.
+ */
+export function constellationCenterX(name: string): number | null {
+  const stars = ECLIPTIC_CONSTELLATIONS.find((constellation) => constellation.name === name)?.eclipticStars;
+  if (!stars) {
+    return null;
+  }
+  const sumSin = stars.reduce((sum, { lon }) => sum + Math.sin(lon), 0);
+  const sumCos = stars.reduce((sum, { lon }) => sum + Math.cos(lon), 0);
+  return lonToX(Math.atan2(sumSin, sumCos));
+}
+
+/**
  * Build stick-figure + star shapes for either all constellations (`activeName`
- * null) or a single named constellation. Returns a rough center-x for labeling.
+ * null) or a single named constellation.
  */
 function buildConstellationShapes(activeName: string | null): {
   lines: Shape;
   stars: Shape;
-  centerX: number | null;
 } {
   const lines = new Shape();
   const stars = new Shape();
   const cy = H / 2;
-  let sumX = 0;
-  let n = 0;
 
   for (const constellation of ECLIPTIC_CONSTELLATIONS) {
     if (activeName !== null && constellation.name !== activeName) {
@@ -223,12 +238,10 @@ function buildConstellationShapes(activeName: string | null): {
 
     for (const pos of positions) {
       stars.circle(pos.x, pos.y, STAR_RADIUS);
-      sumX += pos.x;
-      n++;
     }
   }
 
-  return { lines, stars, centerX: n > 0 ? sumX / n : null };
+  return { lines, stars };
 }
 
 function constellationNameForSign(signKey: string): string {
