@@ -124,7 +124,8 @@ export class TimeMaster {
 
   /**
    * Target solar time for the current (or most recently started) animation.
-   * Equals `solarTimeProperty.value` when no animation is running.
+   * Equals `solarTimeProperty.value` when no animation is running. Set when a jump
+   * starts, finishes or is stopped, never by the frames in between.
    * Used by `incrementSolarTime` so button presses stack onto the pending target.
    */
   private _animTarget: number;
@@ -275,6 +276,11 @@ export class TimeMaster {
     }
   }
 
+  /** Stop any jump in progress, leaving time where it is currently displayed. */
+  public stopAnimation(): void {
+    this.setSolarTime(this.solarTimeProperty.value);
+  }
+
   /**
    * Increment solar time by `solarDays` from the current *target* (not current
    * displayed value), so rapid button presses stack correctly.
@@ -354,7 +360,8 @@ export class TimeMaster {
     } else {
       const u = this._anim.elapsed / this._anim.duration;
       const solar = this._anim.start + (this._anim.target - this._anim.start) * easeInOutCubic(u);
-      this._setDisplayedSolarTime(solar);
+      // Leave _animTarget alone: a press during the jump stacks onto the target.
+      this.solarTimeProperty.value = solar;
     }
   }
 
@@ -379,6 +386,7 @@ export class TimeMaster {
     return (Y + 1) / Y;
   }
 
+  /** Show `solar` as a settled time (no jump pending). */
   private _setDisplayedSolarTime(solar: number): void {
     this.solarTimeProperty.value = solar;
     this._animTarget = solar;

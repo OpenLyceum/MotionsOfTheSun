@@ -234,3 +234,53 @@ describe("TimeMaster — reset()", () => {
     expect(tm.isAtNoonProperty.value).toBe(true);
   });
 });
+
+// ── Presses during an animation ──────────────────────────────────────────────
+
+describe("TimeMaster — presses during a jump", () => {
+  const step = (tm: TimeMaster, seconds: number): void => {
+    for (let i = 0; i < Math.ceil(seconds * 60); i++) {
+      tm.step(1 / 60);
+    }
+  };
+
+  it("two quick +1 solar day presses add two days", () => {
+    const tm = new TimeMaster();
+    tm.incrementSolarTime(1, 1);
+    step(tm, 0.25);
+    tm.incrementSolarTime(1, 1);
+    step(tm, 1.1);
+    expect(tm.solarTimeProperty.value).toBeCloseTo(SOLAR_TIME_AT_EPOCH + 2, 10);
+    expect(tm.isAtNoonProperty.value).toBe(true);
+  });
+
+  it("two quick +10 sidereal day presses add twenty sidereal days", () => {
+    const tm = new TimeMaster();
+    tm.incrementSiderealTime(10, 2);
+    step(tm, 0.3);
+    tm.incrementSiderealTime(10, 2);
+    step(tm, 2.1);
+    expect(tm.siderealTimeProperty.value).toBeCloseTo(20, 10);
+  });
+
+  it("stopAnimation freezes the displayed time and drops the pending target", () => {
+    const tm = new TimeMaster();
+    tm.incrementSolarTime(1, 1);
+    step(tm, 0.5);
+    const displayed = tm.solarTimeProperty.value;
+    tm.stopAnimation();
+    step(tm, 1);
+    expect(tm.solarTimeProperty.value).toBe(displayed);
+    tm.incrementSolarTime(1);
+    expect(tm.solarTimeProperty.value).toBeCloseTo(displayed + 1, 10);
+  });
+
+  it("reset during a jump drops the pending target", () => {
+    const tm = new TimeMaster();
+    tm.incrementSolarTime(10, 2);
+    step(tm, 0.5);
+    tm.reset();
+    tm.incrementSolarTime(1);
+    expect(tm.solarTimeProperty.value).toBeCloseTo(SOLAR_TIME_AT_EPOCH + 1, 10);
+  });
+});

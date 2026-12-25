@@ -143,6 +143,7 @@ export class TimeJumpPanel {
     // ── Analog clocks ────────────────────────────────────────────────────────
     this.solarClock = new AnalogClockNode({
       timeProperty: tm.solarTimeProperty,
+      onHandDragStarted: () => tm.stopAnimation(),
       onHandsDragged: (dayDelta) => tm.incrementSolarTime(dayDelta, 0),
       showAmPmLabels: true,
       accessibleNameProperty: a11y.controls.solarAnalogClockStringProperty,
@@ -154,6 +155,7 @@ export class TimeJumpPanel {
     });
     this.siderealClock = new AnalogClockNode({
       timeProperty: tm.siderealTimeProperty,
+      onHandDragStarted: () => tm.stopAnimation(),
       onHandsDragged: (dayDelta) => tm.incrementSiderealTime(dayDelta, 0),
       showAmPmLabels: false,
       accessibleNameProperty: a11y.controls.siderealAnalogClockStringProperty,

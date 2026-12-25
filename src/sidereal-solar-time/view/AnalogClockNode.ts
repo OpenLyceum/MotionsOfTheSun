@@ -49,6 +49,7 @@ class AnalogClockHandNode extends Node {
     length: number,
     lineWidth: number,
     stroke: TPaint,
+    onDragStarted: () => void,
     onRotated: (deltaDegrees: number) => void,
     accessibleName: TReadOnlyProperty<string>,
   ) {
@@ -79,9 +80,9 @@ class AnalogClockHandNode extends Node {
     this.addInputListener(
       new DragListener({
         start: (event) => {
+          onDragStarted(); // cancel any in-progress animation (Flash AnalogClockHand)
           const local = this.globalToParentPoint(event.pointer.point);
           dragOffset = pointerToClockDegrees(local.x, local.y) - this.rotation * (180 / Math.PI);
-          onRotated(0); // cancel any in-progress animation (Flash AnalogClockHand)
         },
         drag: (event) => {
           const local = this.globalToParentPoint(event.pointer.point);
@@ -124,6 +125,8 @@ class AnalogClockHandNode extends Node {
 export type AnalogClockNodeOptions = {
   /** Fractional day Property (solar or sidereal). Only the fractional part is used. */
   timeProperty: TReadOnlyProperty<number>;
+  /** Called when a pointer grabs a hand, before any `onHandsDragged`. */
+  onHandDragStarted: () => void;
   /** Called with a day delta when a hand is dragged or nudged. */
   onHandsDragged: (dayDelta: number) => void;
   /** Show AM/PM labels (solar clocks only). */
@@ -178,6 +181,7 @@ export class AnalogClockNode extends ClockNode {
       r * 0.5,
       3,
       ink,
+      options.onHandDragStarted,
       (deltaDeg) => {
         options.onHandsDragged(deltaDeg / 360);
       },
@@ -188,6 +192,7 @@ export class AnalogClockNode extends ClockNode {
       r * 0.68,
       1.75,
       MotionsOfTheSunColors.clockHandColorProperty,
+      options.onHandDragStarted,
       (deltaDeg) => {
         options.onHandsDragged(deltaDeg / (360 * 24));
       },
